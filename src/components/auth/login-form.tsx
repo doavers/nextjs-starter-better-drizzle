@@ -14,7 +14,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { AUTH_CONFIG } from "@/config/auth-config";
-import { getAccessToken, signIn } from "@/lib/auth-client";
+import { signIn } from "@/lib/auth-client";
 
 const FormSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }),
@@ -65,19 +65,6 @@ export function LoginForm() {
       if (error) {
         toast("Login Failed!");
         return;
-      }
-
-      console.log("data", data);
-      if (data) {
-        // Get JWT token after login
-        await getAccessToken({
-          providerId: "email",
-          fetchOptions: {
-            onSuccess: (ctx) => {
-              console.log("JWT Token:", ctx.data.token);
-            },
-          },
-        });
       }
 
       toast("Login Success");
