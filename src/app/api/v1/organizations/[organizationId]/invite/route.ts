@@ -84,6 +84,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       role,
       status: "pending",
       expiresAt,
+      createdAt: new Date(),
       inviterId: session.user.id,
     });
 
