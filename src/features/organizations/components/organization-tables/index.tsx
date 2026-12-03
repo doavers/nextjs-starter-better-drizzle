@@ -3,27 +3,29 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
+import type { RowData } from "@tanstack/react-table";
 import { parseAsInteger, useQueryState } from "nuqs";
 
 import { DataTableToolbar } from "@/components/data-table/data-table-toolbar";
 import { DataTableWithActionBar } from "@/components/data-table/data-table-with-action-bar";
 import { useDataTable } from "@/hooks/use-data-table";
+import type { TDataTableFeatures } from "@/lib/data-table/features";
 
-interface OrganizationTableParams<TData, TValue> {
+interface OrganizationTableParams<TData extends RowData> {
   data: TData[];
   totalItems: number;
-  columns: ColumnDef<TData, TValue>[];
+  columns: ColumnDef<TDataTableFeatures, TData, unknown>[];
 }
 
 function copyDataExcluded(data: any[]) {
   return data.map(({ logo, ...rest }) => rest);
 }
 
-export function OrganizationTable<TData, TValue>({
+export function OrganizationTable<TData extends RowData>({
   data,
   totalItems,
   columns,
-}: OrganizationTableParams<TData, TValue>) {
+}: OrganizationTableParams<TData>) {
   const [pageSize] = useQueryState("perPage", parseAsInteger.withDefault(10));
 
   const pageCount = Math.ceil(totalItems / pageSize);

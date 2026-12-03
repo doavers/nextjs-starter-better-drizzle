@@ -5,11 +5,12 @@ import { Text, Users } from "lucide-react";
 
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import type { TDataTableFeatures } from "@/lib/data-table/features";
 import { OrganizationType } from "@/types/common/organization-type";
 
 import { CellAction } from "./cell-action";
 
-export const columns: ColumnDef<OrganizationType>[] = [
+export const columns: ColumnDef<TDataTableFeatures, OrganizationType>[] = [
   {
     accessorKey: "logo",
     id: "avatar",
@@ -33,7 +34,7 @@ export const columns: ColumnDef<OrganizationType>[] = [
   {
     id: "name",
     accessorKey: "name",
-    header: ({ column }: { column: Column<OrganizationType, unknown> }) => (
+    header: ({ column }: { column: Column<TDataTableFeatures, OrganizationType, unknown> }) => (
       <DataTableColumnHeader column={column} title="NAME" />
     ),
     cell: ({ row }) => {
@@ -57,7 +58,7 @@ export const columns: ColumnDef<OrganizationType>[] = [
   },
   {
     accessorKey: "memberCount",
-    header: ({ column }: { column: Column<OrganizationType, unknown> }) => (
+    header: ({ column }: { column: Column<TDataTableFeatures, OrganizationType, unknown> }) => (
       <DataTableColumnHeader column={column} title="MEMBERS" />
     ),
     cell: ({ cell }) => {
@@ -73,7 +74,7 @@ export const columns: ColumnDef<OrganizationType>[] = [
   },
   {
     accessorKey: "createdAt",
-    header: ({ column }: { column: Column<OrganizationType, unknown> }) => (
+    header: ({ column }: { column: Column<TDataTableFeatures, OrganizationType, unknown> }) => (
       <DataTableColumnHeader column={column} title="CREATED AT" />
     ),
     cell: ({ cell }) => {

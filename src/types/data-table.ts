@@ -1,12 +1,16 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import type { ColumnSort, Row, RowData } from "@tanstack/react-table";
+import type { CellData, ColumnSort, Row, RowData, TableFeatures } from "@tanstack/react-table";
 
 import type { DataTableConfig } from "@/config/data-table-config";
+import type { TDataTableFeatures } from "@/lib/data-table/features";
 import type { FilterItemSchema } from "@/lib/data-table/parsers";
 
 declare module "@tanstack/react-table" {
   // biome-ignore lint/correctness/noUnusedVariables: Interface type parameters required by @tanstack/react-table
-  interface ColumnMeta<TData extends RowData, TValue> {
+  interface ColumnMeta<
+    in out TFeatures extends TableFeatures,
+    in out TData extends RowData,
+    TValue extends CellData = CellData,
+  > {
     label?: string;
     placeholder?: string;
     variant?: FilterVariant;
@@ -36,7 +40,7 @@ export interface ExtendedColumnFilter<TData> extends FilterItemSchema {
   id: Extract<keyof TData, string>;
 }
 
-export interface DataTableRowAction<TData> {
-  row: Row<TData>;
+export interface DataTableRowAction<TData extends RowData> {
+  row: Row<TDataTableFeatures, TData>;
   variant: "update" | "delete";
 }

@@ -1,10 +1,11 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Row, flexRender } from "@tanstack/react-table";
+import { type RowData, Row, flexRender } from "@tanstack/react-table";
 
 import { TableCell, TableRow } from "@/components/ui/table";
+import type { TDataTableFeatures } from "@/lib/data-table/features";
 
-export function DraggableRow<TData>({ row }: { row: Row<TData> }) {
+export function DraggableRow<TData extends RowData>({ row }: { row: Row<TDataTableFeatures, TData> }) {
   const { transform, transition, setNodeRef, isDragging } = useSortable({
     id: (row.original as { id: number }).id,
   });

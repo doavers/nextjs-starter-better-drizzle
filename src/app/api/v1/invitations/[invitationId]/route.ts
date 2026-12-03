@@ -50,10 +50,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
     // Determine the status
     let status: "pending" | "expired" | "accepted" | "cancelled" = invitation.status as
-      | "pending"
-      | "expired"
-      | "accepted"
-      | "cancelled";
+      "pending" | "expired" | "accepted" | "cancelled";
 
     if (isExpired && invitation.status === "pending") {
       status = "expired";

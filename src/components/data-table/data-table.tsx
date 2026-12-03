@@ -11,28 +11,29 @@ import {
 } from "@dnd-kit/core";
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { SortableContext, verticalListSortingStrategy, arrayMove } from "@dnd-kit/sortable";
-import { ColumnDef, flexRender, type Table as TanStackTable } from "@tanstack/react-table";
+import { type ColumnDef, flexRender, type RowData, type Table as TanStackTable } from "@tanstack/react-table";
 import * as React from "react";
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import type { TDataTableFeatures } from "@/lib/data-table/features";
 
 import { DraggableRow } from "./draggable-row";
 
-interface DataTableProps<TData, TValue> {
-  table: TanStackTable<TData>;
-  columns: ColumnDef<TData, TValue>[];
+interface DataTableProps<TData extends RowData, TValue> {
+  table: TanStackTable<TDataTableFeatures, TData>;
+  columns: ColumnDef<TDataTableFeatures, TData, TValue>[];
   dndEnabled?: boolean;
   onReorder?: (newData: TData[]) => void;
 }
 
-function renderTableBody<TData, TValue>({
+function renderTableBody<TData extends RowData, TValue>({
   table,
   columns,
   dndEnabled,
   dataIds,
 }: {
-  table: TanStackTable<TData>;
-  columns: ColumnDef<TData, TValue>[];
+  table: TanStackTable<TDataTableFeatures, TData>;
+  columns: ColumnDef<TDataTableFeatures, TData, TValue>[];
   dndEnabled: boolean;
   dataIds: UniqueIdentifier[];
 }) {
@@ -63,7 +64,7 @@ function renderTableBody<TData, TValue>({
   ));
 }
 
-export function DataTable<TData, TValue>({
+export function DataTable<TData extends RowData, TValue>({
   table,
   columns,
   dndEnabled = false,
@@ -80,7 +81,7 @@ export function DataTable<TData, TValue>({
       const newIndex = dataIds.indexOf(over.id);
 
       // Call parent with new data order (parent manages state)
-      const newData = arrayMove(table.options.data, oldIndex, newIndex);
+      const newData = arrayMove([...table.options.data], oldIndex, newIndex);
       onReorder(newData);
     }
   }

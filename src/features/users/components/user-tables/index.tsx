@@ -3,23 +3,25 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
+import type { RowData } from "@tanstack/react-table";
 import { parseAsInteger, useQueryState } from "nuqs";
 
 import { DataTableToolbar } from "@/components/data-table/data-table-toolbar";
 import { DataTableWithActionBar } from "@/components/data-table/data-table-with-action-bar";
 import { useDataTable } from "@/hooks/use-data-table";
+import type { TDataTableFeatures } from "@/lib/data-table/features";
 
-interface UserTableParams<TData, TValue> {
+interface UserTableParams<TData extends RowData> {
   data: TData[];
   totalItems: number;
-  columns: ColumnDef<TData, TValue>[];
+  columns: ColumnDef<TDataTableFeatures, TData, unknown>[];
 }
 
 function copyDataExcluded(data: any[]) {
   return data.map(({ image, ...rest }) => rest);
 }
 
-export function UserTable<TData, TValue>({ data, totalItems, columns }: UserTableParams<TData, TValue>) {
+export function UserTable<TData extends RowData>({ data, totalItems, columns }: UserTableParams<TData>) {
   const [pageSize] = useQueryState("perPage", parseAsInteger.withDefault(10));
 
   const pageCount = Math.ceil(totalItems / pageSize);

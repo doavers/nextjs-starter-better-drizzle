@@ -1,17 +1,18 @@
-import { type Table as TanstackTable, flexRender } from "@tanstack/react-table";
+import { type RowData, flexRender } from "@tanstack/react-table";
 import type * as React from "react";
 
 import { DataTablePagination } from "@/components/data-table/data-table-pagination";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getCommonPinningStyles } from "@/lib/data-table/data-table";
+import type { DataTableInstance } from "@/lib/data-table/features";
 
-interface DataTableProps<TData> extends React.ComponentProps<"div"> {
-  table: TanstackTable<TData>;
+interface DataTableProps<TData extends RowData> extends React.ComponentProps<"div"> {
+  table: DataTableInstance<TData>;
   actionBar?: React.ReactNode;
 }
 
-export function DataTableWithActionBar<TData>({ table, actionBar, children }: DataTableProps<TData>) {
+export function DataTableWithActionBar<TData extends RowData>({ table, actionBar, children }: DataTableProps<TData>) {
   return (
     <div className="flex flex-1 flex-col space-y-4">
       {children}

@@ -1,4 +1,3 @@
-/* eslint-disable import/no-unresolved */
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
@@ -12,22 +11,22 @@ const eslintConfig = defineConfig([
       import: pluginImport,
     },
     rules: {
+      // New eslint-plugin-react-hooks v6 advisory rules — template demo code
+      // predates them. Downgrade until the affected components are refactored.
+      "react-hooks/set-state-in-effect": "warn",
+      "react-hooks/error-boundaries": "warn",
       // Recommended import rules
-      "import/order": ["error", {
-        "groups": [
-          "builtin",
-          "external",
-          "internal",
-          "parent",
-          "sibling",
-          "index"
-        ],
-        "newlines-between": "always",
-        "alphabetize": {
-          "order": "asc",
-          "caseInsensitive": true
-        }
-      }],
+      "import/order": [
+        "error",
+        {
+          groups: ["builtin", "external", "internal", "parent", "sibling", "index"],
+          "newlines-between": "always",
+          alphabetize: {
+            order: "asc",
+            caseInsensitive: true,
+          },
+        },
+      ],
       "import/no-unresolved": "error",
       "import/no-cycle": "error",
       "import/no-self-import": "error",

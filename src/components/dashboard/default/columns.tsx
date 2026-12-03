@@ -17,11 +17,12 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import type { TDataTableFeatures } from "@/lib/data-table/features";
 
 import { sectionSchema } from "./schema";
 import { TableCellViewer } from "./table-cell-viewer";
 
-export const dashboardColumns: ColumnDef<z.infer<typeof sectionSchema>>[] = [
+export const dashboardColumns: ColumnDef<TDataTableFeatures, z.infer<typeof sectionSchema>>[] = [
   {
     id: "select",
     header: ({ table }) => (
