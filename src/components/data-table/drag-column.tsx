@@ -4,6 +4,7 @@ import { ColumnDef } from "@tanstack/react-table";
 import { GripVertical } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import type { TDataTableFeatures } from "@/lib/data-table/features";
 
 function DragHandle({ id }: { id: number }) {
   const { attributes, listeners } = useSortable({
@@ -24,7 +25,7 @@ function DragHandle({ id }: { id: number }) {
   );
 }
 
-export const dragColumn: ColumnDef<any> = {
+export const dragColumn: ColumnDef<TDataTableFeatures, any> = {
   id: "drag",
   header: () => null,
   cell: ({ row }) => <DragHandle id={row.original.id} />,

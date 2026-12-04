@@ -1,38 +1,35 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import {
-  ColumnDef,
-  ColumnFiltersState,
-  SortingState,
-  VisibilityState,
-  getCoreRowModel,
-  getFacetedRowModel,
-  getFacetedUniqueValues,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useReactTable,
+  type ColumnDef,
+  type ColumnFiltersState,
+  type ColumnVisibilityState,
+  type RowData,
+  type SortingState,
+  useTable,
 } from "@tanstack/react-table";
 import * as React from "react";
 
-type UseDataTableInstanceProps<TData, TValue> = {
+import { dataTableFeatures } from "@/lib/data-table/features";
+
+type UseDataTableInstanceProps<TData extends RowData> = {
   data: TData[];
-  columns: ColumnDef<TData, TValue>[];
+  columns: ColumnDef<typeof dataTableFeatures, TData, unknown>[];
   enableRowSelection?: boolean;
   defaultPageIndex?: number;
   defaultPageSize?: number;
   getRowId?: (row: TData, index: number) => string;
 };
 
-export function useDataTableInstance<TData, TValue>({
+export function useDataTableInstance<TData extends RowData>({
   data,
   columns,
   enableRowSelection = true,
   defaultPageIndex,
   defaultPageSize,
   getRowId,
-}: UseDataTableInstanceProps<TData, TValue>) {
+}: UseDataTableInstanceProps<TData>) {
   const [rowSelection, setRowSelection] = React.useState({});
-  const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
+  const [columnVisibility, setColumnVisibility] = React.useState<ColumnVisibilityState>({});
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [pagination, setPagination] = React.useState({
@@ -40,8 +37,8 @@ export function useDataTableInstance<TData, TValue>({
     pageSize: defaultPageSize ?? 10,
   });
 
-  // eslint-disable-next-line react-hooks/incompatible-library
-  const table = useReactTable({
+  const table = useTable<typeof dataTableFeatures, TData>({
+    features: dataTableFeatures,
     data,
     columns,
     state: {
@@ -58,12 +55,6 @@ export function useDataTableInstance<TData, TValue>({
     onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
     onPaginationChange: setPagination,
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFacetedRowModel: getFacetedRowModel(),
-    getFacetedUniqueValues: getFacetedUniqueValues(),
   });
 
   return table;

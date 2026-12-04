@@ -6,12 +6,13 @@ import Image from "next/image";
 
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { Badge } from "@/components/ui/badge";
+import type { TDataTableFeatures } from "@/lib/data-table/features";
 import UserType from "@/types/common/user-type";
 
 import { CellAction } from "./cell-action";
 import { ROLE_OPTIONS, ActionMode } from "./options";
 
-export const createColumns = (mode: ActionMode = "normal"): ColumnDef<UserType>[] => [
+export const createColumns = (mode: ActionMode = "normal"): ColumnDef<TDataTableFeatures, UserType>[] => [
   {
     accessorKey: "image",
     id: "avatar",
@@ -37,7 +38,7 @@ export const createColumns = (mode: ActionMode = "normal"): ColumnDef<UserType>[
   {
     id: "name",
     accessorKey: "name",
-    header: ({ column }: { column: Column<UserType, unknown> }) => (
+    header: ({ column }: { column: Column<TDataTableFeatures, UserType, unknown> }) => (
       <DataTableColumnHeader column={column} title="NAME" />
     ),
     cell: ({ row }) => {
@@ -65,7 +66,7 @@ export const createColumns = (mode: ActionMode = "normal"): ColumnDef<UserType>[
   {
     id: "role",
     accessorKey: "role",
-    header: ({ column }: { column: Column<UserType, unknown> }) => (
+    header: ({ column }: { column: Column<TDataTableFeatures, UserType, unknown> }) => (
       <DataTableColumnHeader column={column} title="ROLE" />
     ),
     cell: ({ cell }) => {
@@ -87,7 +88,7 @@ export const createColumns = (mode: ActionMode = "normal"): ColumnDef<UserType>[
   },
   {
     accessorKey: "email",
-    header: ({ column }: { column: Column<UserType, unknown> }) => (
+    header: ({ column }: { column: Column<TDataTableFeatures, UserType, unknown> }) => (
       <DataTableColumnHeader column={column} title="EMAIL" />
     ),
     cell: ({ cell }) => {
@@ -120,7 +121,7 @@ export const createColumns = (mode: ActionMode = "normal"): ColumnDef<UserType>[
   },
   {
     accessorKey: "createdAt",
-    header: ({ column }: { column: Column<UserType, unknown> }) => (
+    header: ({ column }: { column: Column<TDataTableFeatures, UserType, unknown> }) => (
       <DataTableColumnHeader column={column} title="CREATED AT" />
     ),
     cell: ({ cell }) => {

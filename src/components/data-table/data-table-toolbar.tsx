@@ -1,6 +1,6 @@
 "use client";
 
-import type { Column, Table } from "@tanstack/react-table";
+import type { Column, RowData } from "@tanstack/react-table";
 import { CrossIcon } from "lucide-react";
 import * as React from "react";
 
@@ -10,16 +10,23 @@ import { DataTableSliderFilter } from "@/components/data-table/data-table-slider
 import { DataTableViewOptions } from "@/components/data-table/data-table-view-options";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import type { DataTableInstance, TDataTableFeatures } from "@/lib/data-table/features";
 import { exportToCSV, exportToXLSX } from "@/lib/export";
 import { cn } from "@/lib/utils";
 
-interface DataTableToolbarProps<TData> extends React.ComponentProps<"div"> {
+interface DataTableToolbarProps<TData extends RowData> extends React.ComponentProps<"div"> {
   data: TData[];
-  table: Table<TData>;
+  table: DataTableInstance<TData>;
 }
 
-export function DataTableToolbar<TData>({ data, table, children, className, ...props }: DataTableToolbarProps<TData>) {
-  const isFiltered = table.getState().columnFilters.length > 0;
+export function DataTableToolbar<TData extends RowData>({
+  data,
+  table,
+  children,
+  className,
+  ...props
+}: DataTableToolbarProps<TData>) {
+  const isFiltered = table.state.columnFilters.length > 0;
 
   const columns = React.useMemo(() => table.getAllColumns().filter((column) => column.getCanFilter()), [table]);
 
@@ -58,11 +65,11 @@ export function DataTableToolbar<TData>({ data, table, children, className, ...p
     </div>
   );
 }
-interface DataTableToolbarFilterProps<TData> {
-  column: Column<TData>;
+interface DataTableToolbarFilterProps<TData extends RowData> {
+  column: Column<TDataTableFeatures, TData>;
 }
 
-function DataTableToolbarFilter<TData>({ column }: DataTableToolbarFilterProps<TData>) {
+function DataTableToolbarFilter<TData extends RowData>({ column }: DataTableToolbarFilterProps<TData>) {
   {
     const columnMeta = column.columnDef.meta;
 

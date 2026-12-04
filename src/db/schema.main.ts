@@ -76,6 +76,9 @@ export const jwkss = pgTable("jwkss", {
   publicKey: text("public_key").notNull(),
   privateKey: text("private_key").notNull(),
   createdAt: timestamp("created_at").notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+  alg: text("alg").notNull(),
+  crv: text("crv").notNull(),
 });
 
 export const organizations = pgTable("organizations", {
@@ -108,6 +111,7 @@ export const invitations = pgTable("invitations", {
   role: text("role"),
   status: text("status").default("pending").notNull(),
   expiresAt: timestamp("expires_at").notNull(),
+  createdAt: timestamp("created_at").notNull(),
   inviterId: text("inviter_id")
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
