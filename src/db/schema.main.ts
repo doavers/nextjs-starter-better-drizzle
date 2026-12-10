@@ -76,9 +76,9 @@ export const jwkss = pgTable("jwkss", {
   publicKey: text("public_key").notNull(),
   privateKey: text("private_key").notNull(),
   createdAt: timestamp("created_at").notNull(),
-  expiresAt: timestamp("expires_at").notNull(),
+  expiresAt: timestamp("expires_at"),
   alg: text("alg").notNull(),
-  crv: text("crv").notNull(),
+  crv: text("crv"),
 });
 
 export const organizations = pgTable("organizations", {
