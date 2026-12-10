@@ -11,7 +11,7 @@ export const clientsData: Client[] = [
   {
     id: 2,
     title: "Lineicons",
-    logo: "images/brands/lineicons.svg",
+    logo: "/images/brands/lineicons.svg",
     logoWhite: "/images/brands/lineicons-white.svg",
     link: "https://lineicons.com/",
   },

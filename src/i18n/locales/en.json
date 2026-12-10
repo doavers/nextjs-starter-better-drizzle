@@ -88,11 +88,24 @@
     "all-rights-reserved": "All rights reserved."
   },
   "hero": {
+    "badge": "Next-Gen Digital Product Platform",
     "title": "Innovative Tech Solutions for a Digital World",
     "description": "We build software that drives your business forward by creating the future of the web with cutting-edge development, smart code, seamless design, and scalable solutions.",
     "get-started": "Get Started",
     "contact-us": "Contact Us",
-    "learn-more": "Learn More"
+    "learn-more": "Learn More",
+    "trusted-by": "Trusted by modern product teams & engineering studios",
+    "stats": {
+      "uptime": "Uptime SLA",
+      "projects": "Digital Launches",
+      "speed": "Fast Delivery"
+    },
+    "floating": {
+      "status-label": "System Operational",
+      "status-value": "99.98% Uptime",
+      "stack-label": "Modern Architecture",
+      "stack-value": "Next.js + Drizzle"
+    }
   },
   "breadcrumb": {
     "home": "Home"

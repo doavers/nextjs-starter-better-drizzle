@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 
 import SectionTitle from "@/components/main/common/section-title";
+import { StaggerGrid } from "@/components/main/motion/motion-primitives";
 import { Testimonial } from "@/types/frontend/testimonial";
 
 import SingleTestimonial from "./single-testimonial";
@@ -36,15 +37,15 @@ const Testimonials = async () => {
   ];
 
   return (
-    <section id="testimonials" className="bg-gray-1 py-20 md:py-[120px] dark:bg-gray-800">
+    <section id="testimonials" className="bg-muted/30 relative overflow-hidden py-20 lg:py-28 dark:bg-zinc-950/60">
       <div className="mx-auto max-w-screen-xl px-4">
         <SectionTitle subtitle={t("subtitle")} title={t("title")} paragraph={t("description")} width="640px" center />
 
-        <div className="mt-[60px] flex flex-wrap gap-y-8 lg:mt-20">
-          {testimonialData.map((testimonial, i) => (
-            <SingleTestimonial key={i} testimonial={testimonial} />
+        <StaggerGrid staggerDelay={0.1} className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 lg:mt-16 lg:grid-cols-3">
+          {testimonialData.map((testimonial) => (
+            <SingleTestimonial key={testimonial.id} testimonial={testimonial} />
           ))}
-        </div>
+        </StaggerGrid>
       </div>
     </section>
   );

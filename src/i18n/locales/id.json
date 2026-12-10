@@ -88,11 +88,24 @@
     "all-rights-reserved": "Hak Cipta Dilindungi."
   },
   "hero": {
+    "badge": "Platform Produk Digital Generasi Baru",
     "title": "Solusi Teknologi Inovatif untuk Dunia Digital",
     "description": "Kami membangun perangkat lunak yang mendorong bisnis Anda maju dengan menciptakan masa depan web dengan pengembangan mutakhir, kode cerdas, desain yang mulus, dan solusi yang dapat diskalakan.",
     "get-started": "Coba Sekarang",
     "contact-us": "Kontak Kami",
-    "learn-more": "Pelajari Lebih Lanjut"
+    "learn-more": "Pelajari Lebih Lanjut",
+    "trusted-by": "Dipercaya oleh tim produk & studio teknologi modern",
+    "stats": {
+      "uptime": "Uptime SLA",
+      "projects": "Rilis Digital",
+      "speed": "Pengiriman Cepat"
+    },
+    "floating": {
+      "status-label": "Sistem Berjalan Optimal",
+      "status-value": "99.98% Uptime",
+      "stack-label": "Arsitektur Modern",
+      "stack-value": "Next.js + Drizzle"
+    }
   },
   "breadcrumb": {
     "home": "Beranda"
