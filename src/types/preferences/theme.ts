@@ -33,6 +33,14 @@ export const THEME_PRESET_OPTIONS = [
     },
   },
   {
+    label: "Glass",
+    value: "glass",
+    primary: {
+      light: "oklch(0.62 0.11 170)",
+      dark: "oklch(0.72 0.12 170)",
+    },
+  },
+  {
     label: "Soft Pop",
     value: "soft-pop",
     primary: {

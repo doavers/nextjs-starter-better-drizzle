@@ -1,47 +1,51 @@
+"use client";
+
+import { motion } from "framer-motion";
+import { Quote, Star } from "lucide-react";
 import Image from "next/image";
 
+import { SpotlightCard, StaggerCard } from "@/components/main/motion/motion-primitives";
 import { Testimonial } from "@/types/frontend/testimonial";
-
-const starIcon = (
-  <svg width="18" height="16" viewBox="0 0 18 16" className="fill-current">
-    <path d="M9.09815 0.360596L11.1054 6.06493H17.601L12.3459 9.5904L14.3532 15.2947L9.09815 11.7693L3.84309 15.2947L5.85035 9.5904L0.595291 6.06493H7.0909L9.09815 0.360596Z" />
-  </svg>
-);
 
 const SingleTestimonial = ({ testimonial }: { testimonial: Testimonial }) => {
   const { star, name, image, content, designation } = testimonial;
 
-  const ratingIcons = [];
-  for (let index = 0; index < star; index++) {
-    ratingIcons.push(
-      <span key={index} className="text-[#fbb040]">
-        {starIcon}
-      </span>,
-    );
-  }
-
   return (
-    <div className="w-full px-4 md:w-1/2 lg:w-1/3">
-      <div
-        className="shadow-testimonial rounded-xl bg-white px-4 py-[30px] sm:px-[30px] dark:bg-black"
-        data-wow-delay=".1s"
-      >
-        <div className="mb-[18px] flex items-center gap-[2px]">{ratingIcons}</div>
+    <StaggerCard className="h-full">
+      <SpotlightCard className="flex h-full flex-col justify-between p-7 sm:p-8">
+        <div>
+          <div className="mb-5 flex items-center justify-between">
+            <div className="flex items-center gap-1">
+              {Array.from({ length: star }).map((_, index) => (
+                <motion.span
+                  key={index}
+                  initial={{ opacity: 0, scale: 0.6 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.1 + index * 0.05, duration: 0.3 }}
+                >
+                  <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                </motion.span>
+              ))}
+            </div>
+            <Quote className="text-primary/25 h-7 w-7" />
+          </div>
 
-        <p className="mb-6 text-base dark:text-gray-200">“{content}</p>
+          <p className="text-foreground/90 mb-8 text-base leading-relaxed">“{content}”</p>
+        </div>
 
-        <div className="flex items-center gap-4">
-          <div className="h-[50px] w-[50px] overflow-hidden rounded-full">
-            <Image src={image} alt={name} width={50} height={50} />
+        <div className="border-border/60 flex items-center gap-4 border-t pt-5">
+          <div className="ring-primary/20 relative h-12 w-12 shrink-0 overflow-hidden rounded-full ring-2">
+            <Image src={image} alt={name} width={48} height={48} className="h-full w-full object-cover" />
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold text-black dark:text-white">{name}</h3>
-            <p className="text-body-secondary text-xs">{designation}</p>
+            <h3 className="text-foreground text-sm font-bold">{name}</h3>
+            <p className="text-muted-foreground text-xs">{designation}</p>
           </div>
         </div>
-      </div>
-    </div>
+      </SpotlightCard>
+    </StaggerCard>
   );
 };
 

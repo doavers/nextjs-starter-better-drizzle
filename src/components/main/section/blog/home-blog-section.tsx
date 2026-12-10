@@ -1,28 +1,35 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import { getTranslations } from "next-intl/server";
+
 import SectionTitle from "@/components/main/common/section-title";
+import { BlogType } from "@/types/common/blog-type";
+import { Blog } from "@/types/frontend/blog";
 
 import SingleBlog from "./single-blog";
 
-const HomeBlogSection = ({ posts }: any) => {
+type HomeBlogPost = (Blog | BlogType) & { _id?: number };
+
+const HomeBlogSection = async ({ posts }: { posts: HomeBlogPost[] }) => {
+  const t = await getTranslations("blog");
+
   return (
-    <section className="bg-white pt-20 pb-10 lg:pt-[120px] lg:pb-20 dark:bg-black">
+    <section className="bg-muted/30 py-20 lg:py-28 dark:bg-zinc-950/60">
       <div className="mx-auto max-w-screen-xl px-4">
-        <div className="mb-[60px]">
-          <SectionTitle
-            subtitle="Our Blogs"
-            title="Our Recent News"
-            paragraph="There are many variations of passages of Lorem Ipsum available but the majority have suffered alteration in some form."
-            width="640px"
-            center
-          />
+        <div className="mb-14 lg:mb-16">
+          <SectionTitle subtitle={t("subtitle")} title={t("title")} paragraph={t("description")} width="640px" center />
         </div>
 
-        <div className="-mx-4 flex flex-wrap">
-          {posts.slice(0, 3).map((blog: any, i: number) => (
-            <div key={i} className="w-full px-4 md:w-1/2 lg:w-1/3">
-              <SingleBlog blog={blog} />
-            </div>
-          ))}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {posts.slice(0, 3).map((post, i) => {
+            const normalizedPost: Blog = {
+              id: "id" in post ? post.id : post._id,
+              title: post.title,
+              slug: post.slug,
+              excerpt: post.excerpt,
+              coverImage: post.coverImage,
+              date: post.date instanceof Date ? post.date.toISOString() : post.date,
+            };
+            return <SingleBlog key={post._id ?? ("id" in post ? post.id : undefined) ?? i} blog={normalizedPost} />;
+          })}
         </div>
       </div>
     </section>

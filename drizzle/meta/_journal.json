@@ -29,6 +29,13 @@
       "when": 1796297926621,
       "tag": "0003_needy_night_thrasher",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796880994471,
+      "tag": "0004_pale_karma",
+      "breakpoints": true
     }
   ]
 }
