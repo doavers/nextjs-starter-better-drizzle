@@ -1,4 +1,23 @@
 {
+  "profile": {
+    "title": "Profil",
+    "welcome": "Selamat datang kembali",
+    "member-since": "Anggota sejak",
+    "verified": "Terverifikasi",
+    "unverified": "Belum terverifikasi",
+    "role": "Peran",
+    "two-factor": "Autentikasi dua faktor",
+    "enabled": "Aktif",
+    "disabled": "Nonaktif",
+    "go-to-dashboard": "Ke Dashboard",
+    "settings": "Pengaturan",
+    "quick-links": "Pintasan",
+    "dashboard": "Dashboard",
+    "dashboard-description": "Buka ruang kerja kamu",
+    "settings-description": "Profil, keamanan, dan preferensi",
+    "docs": "Dokumentasi",
+    "docs-description": "Panduan dan referensi"
+  },
   "two-factor": {
     "title": "Autentikasi Dua Faktor",
     "description": "Masukkan kode 6 digit dari aplikasi authenticator kamu untuk melanjutkan.",

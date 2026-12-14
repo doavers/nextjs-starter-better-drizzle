@@ -1,4 +1,23 @@
 {
+  "profile": {
+    "title": "Profile",
+    "welcome": "Welcome back",
+    "member-since": "Member since",
+    "verified": "Verified",
+    "unverified": "Unverified",
+    "role": "Role",
+    "two-factor": "Two-factor",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "go-to-dashboard": "Go to Dashboard",
+    "settings": "Settings",
+    "quick-links": "Quick links",
+    "dashboard": "Dashboard",
+    "dashboard-description": "Open your workspace",
+    "settings-description": "Profile, security and preferences",
+    "docs": "Docs",
+    "docs-description": "Guides and reference"
+  },
   "two-factor": {
     "title": "Two-Factor Authentication",
     "description": "Enter the 6-digit code from your authenticator app to continue.",

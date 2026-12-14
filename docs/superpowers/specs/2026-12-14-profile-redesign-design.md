@@ -55,15 +55,19 @@ The hero enters with `Reveal`.
 `StaggerGrid` of `StaggerCard`s, two columns on mobile and four on desktop.
 Each tile shows a muted label, an icon and a value:
 
-| Tile         | Value                                                         |
-| ------------ | ------------------------------------------------------------- |
-| Role         | Capitalized role                                              |
-| Member since | Month + year                                                  |
-| Email        | Verified / Unverified                                         |
-| Two-factor   | Enabled / Disabled, only when `twoFactorEnabled` is a boolean |
+| Tile         | Value                                             |
+| ------------ | ------------------------------------------------- |
+| Role         | Capitalized role                                  |
+| Member since | Month + year                                      |
+| Email        | Verified / Unverified                             |
+| Two-factor   | Enabled / Disabled, only when `MFA_ENABLED` is on |
 
-The two-factor tile is omitted when the field is absent (MFA plugin not loaded),
-so the page never claims "Disabled" for a feature that is switched off.
+The two-factor tile is gated on `MFA_ENABLED`, not on the presence of the
+field: the users table defines the column even when the plugin is off, so the
+value arrives either way. Gating on the switch keeps the page from claiming
+"Disabled" for a feature that is switched off. The field itself is read through
+a narrow cast because the conditional plugin spread keeps it out of the
+inferred session type.
 
 ### Quick links
 
