@@ -34,8 +34,8 @@ Derived from the reference image:
 | `--foreground`         | `oklch(0.22 0.02 170)`                                                             | near-black with green cast              |
 | `--card`               | `oklch(1 0 0 / 0.65)`                                                              | translucent glass                       |
 | `--card-foreground`    | `oklch(0.22 0.02 170)`                                                             |                                         |
-| `--popover`            | `oklch(0.18 0.01 200 / 0.92)`                                                      | dark tooltip/toast per image            |
-| `--popover-foreground` | `oklch(0.98 0 0)`                                                                  |                                         |
+| `--popover`            | `oklch(1 0 0 / 0.9)`                                                               | light glass: menus, selects, popovers   |
+| `--popover-foreground` | `oklch(0.22 0.02 170)`                                                             |                                         |
 | `--primary`            | `oklch(0.62 0.11 170)`                                                             | teal                                    |
 | `--primary-foreground` | `oklch(0.99 0 0)`                                                                  |                                         |
 | `--secondary`          | `oklch(0.92 0.04 90)`                                                              | cream                                   |
@@ -66,11 +66,17 @@ convention — glass.css follows it.
 
 1. `html[data-theme-preset="glass"] body` background gradient (plus the
    `.dark:root[...] body` dark gradient), `background-attachment: fixed`.
-2. `backdrop-filter: blur(12px)` (+ `-webkit-` prefix) on card/popover
-   surfaces: `.card`/`[data-slot=card]`, `[data-slot=popover-content]`,
-   dialog/sheet/dropdown panels — matching the data-slot attributes used by
-   the project's shadcn components.
-3. No sidebar layout changes (floating style deferred — YAGNI).
+2. Frosted blur via `@apply backdrop-blur-md` (12px) on every surface painting
+   translucent `--card`/`--popover`: `[data-slot=card]`, popover, select,
+   dropdown/context/hover/menu bar/navigation menu content (incl. sub-content),
+   dialog, sheet, sidebar. Never hand-write both `backdrop-filter` and
+   `-webkit-backdrop-filter`: lightningcss drops the unprefixed declaration for
+   Tailwind's browser targets, leaving Chrome/Firefox with no blur.
+3. Dark accents in light mode (per reference image): tooltip already uses
+   `bg-foreground`; the sonner toast follows `--popover`, so a scoped rule
+   (`:root[data-theme-preset="glass"]:not(.dark) [data-sonner-toast]`) keeps
+   `--normal-bg`/`--normal-text` dark.
+4. No sidebar layout changes (floating style deferred — YAGNI).
 
 ## Constraints / risks
 

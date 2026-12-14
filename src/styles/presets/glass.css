@@ -13,8 +13,8 @@ value: glass
   --foreground: oklch(0.22 0.02 170);
   --card: oklch(1 0 0 / 0.65);
   --card-foreground: oklch(0.22 0.02 170);
-  --popover: oklch(0.18 0.01 200 / 0.92);
-  --popover-foreground: oklch(0.98 0 0);
+  --popover: oklch(1 0 0 / 0.9);
+  --popover-foreground: oklch(0.22 0.02 170);
   --primary: oklch(0.62 0.11 170);
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.92 0.04 90);
@@ -103,13 +103,28 @@ html[data-theme-preset="glass"] body {
   background-attachment: fixed;
 }
 
-/* Frosted glass surfaces */
+/* Frosted glass surfaces: everything painting translucent --card / --popover.
+   @apply so the pipeline emits both prefixed and unprefixed backdrop-filter —
+   hand-writing both makes lightningcss drop the unprefixed one (Chrome/Firefox). */
 html[data-theme-preset="glass"] [data-slot="card"],
 html[data-theme-preset="glass"] [data-slot="popover-content"],
+html[data-theme-preset="glass"] [data-slot="select-content"],
+html[data-theme-preset="glass"] [data-slot="dropdown-menu-content"],
+html[data-theme-preset="glass"] [data-slot="dropdown-menu-sub-content"],
+html[data-theme-preset="glass"] [data-slot="context-menu-content"],
+html[data-theme-preset="glass"] [data-slot="context-menu-sub-content"],
+html[data-theme-preset="glass"] [data-slot="hover-card-content"],
+html[data-theme-preset="glass"] [data-slot="menubar-content"],
+html[data-theme-preset="glass"] [data-slot="menubar-sub-content"],
+html[data-theme-preset="glass"] [data-slot="navigation-menu-content"],
 html[data-theme-preset="glass"] [data-slot="dialog-content"],
 html[data-theme-preset="glass"] [data-slot="sheet-content"],
-html[data-theme-preset="glass"] [data-slot="dropdown-menu-content"],
 html[data-theme-preset="glass"] [data-slot="sidebar"] {
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  @apply backdrop-blur-md;
+}
+
+/* Toast stays dark in light mode (reference design); sonner reads --normal-* per toast */
+:root[data-theme-preset="glass"]:not(.dark) [data-sonner-toast] {
+  --normal-bg: oklch(0.18 0.01 200 / 0.92);
+  --normal-text: oklch(0.98 0 0);
 }
