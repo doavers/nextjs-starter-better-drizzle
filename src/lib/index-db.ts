@@ -1,4 +1,4 @@
-"use server";
+"use client";
 
 const DB_NAME = `${process.env.APP_NAME}-index-db`;
 const STORE_NAME = `${process.env.APP_NAME}-store`;
