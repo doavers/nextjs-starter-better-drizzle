@@ -84,17 +84,17 @@ export function BrandPanel({ name, slogan, launchTitle, launchText, helpTitle, h
       className="bg-primary relative order-2 hidden h-full overflow-hidden rounded-3xl lg:flex"
     >
       <div aria-hidden className="pointer-events-none absolute inset-0">
-        {reduceMotion
-          ? null
-          : ORBS.map((orb) => (
-              <motion.div
-                key={orb.duration}
-                className={`absolute rounded-full blur-3xl ${orb.className}`}
-                style={{ width: orb.size, height: orb.size, left: orb.left, top: orb.top }}
-                animate={{ x: orb.x, y: orb.y, scale: orb.scale }}
-                transition={{ duration: orb.duration, repeat: Infinity, ease: "easeInOut" }}
-              />
-            ))}
+        {/* The markup is the same with and without reduced motion: `useReducedMotion` is
+            false on the server, so a different tree here would fail hydration. */}
+        {ORBS.map((orb) => (
+          <motion.div
+            key={orb.duration}
+            className={`absolute rounded-full blur-3xl ${orb.className}`}
+            style={{ width: orb.size, height: orb.size, left: orb.left, top: orb.top }}
+            animate={reduceMotion ? undefined : { x: orb.x, y: orb.y, scale: orb.scale }}
+            transition={reduceMotion ? undefined : { duration: orb.duration, repeat: Infinity, ease: "easeInOut" }}
+          />
+        ))}
         <motion.div
           className="bg-primary-foreground/10 pointer-events-none absolute top-0 left-0 size-96 rounded-full blur-3xl"
           style={{ x: lightX, y: lightY }}
@@ -109,13 +109,12 @@ export function BrandPanel({ name, slogan, launchTitle, launchText, helpTitle, h
           className="text-primary-foreground space-y-1"
         >
           <motion.div variants={scaleIn}>
-            {reduceMotion ? (
+            <motion.div
+              animate={reduceMotion ? undefined : { y: [0, -4, 0] }}
+              transition={reduceMotion ? undefined : { duration: 6, repeat: Infinity, ease: "easeInOut" }}
+            >
               <Command className="size-10" />
-            ) : (
-              <motion.div animate={{ y: [0, -4, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}>
-                <Command className="size-10" />
-              </motion.div>
-            )}
+            </motion.div>
           </motion.div>
           <motion.div variants={rise}>
             <Link href="/" className="inline-block">
