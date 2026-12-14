@@ -52,8 +52,9 @@ One migration, generated with `npm run db:generate` and applied with
 `npm run db:migrate`:
 
 - `users.two_factor_enabled` — boolean, not null, default `false`.
-- New table `two_factors` (exported as `twoFactor` so the adapter resolves the
-  plugin's `twoFactor` model):
+- New table `two_factors`, exported from the Drizzle schema as `twoFactors`
+  (the adapter runs with `usePlural` and looks the plugin's `twoFactor` model up
+  by its plural name; `twoFactor` fails with "Missing tables: twoFactors"):
   - `id` text primary key
   - `secret` text not null
   - `backup_codes` text not null
