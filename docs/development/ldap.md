@@ -22,12 +22,22 @@ domains keep Better Auth email/password and Google.
    `mail`, then binds as that user to verify the password.
 3. The Better Auth plugin auto-provisions a local user (`role=user`,
    `emailVerified=true`) and creates a session.
-4. Better Auth hooks reject local password sign-in and sign-up for the LDAP
-   domain.
+4. Better Auth hooks reject local password sign-in, sign-up, and password-reset
+   requests for the LDAP domain.
+
+## Deployment
+
+The app container must join the `app-net` Docker network so it can resolve the
+`lldap` service, and use `LDAP_URL=ldap://lldap:3890`. LDAP port 3890 is not
+published on the host.
 
 ## Behaviour notes
 
 - LDAP users do not get a local password. The LDAP password is never stored.
+- Password reset requests for the LDAP domain are rejected.
+- While `USE_LDAP=true`, implicit account linking is disabled. Google sign-in
+  for an `@<LDAP_DOMAIN>` email is rejected unless the local user already
+  exists and is linked explicitly.
 - Local 2FA is bypassed for LDAP sign-in. Enforce MFA upstream if needed.
 - The external API login (`POST /api/v1/auth/login`) rejects LDAP-domain emails.
 - Errors are generic: wrong user and wrong password are indistinguishable.

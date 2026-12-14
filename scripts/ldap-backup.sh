@@ -10,11 +10,21 @@ LOCAL_ADMIN_PASSWORD="local-development-only-0000000000000000"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LOCAL_DIR="$ROOT_DIR/docker/ldap-local/data"
 
+ssh "$REMOTE" "test -s '${REMOTE_PATH%/}/users.db'" || {
+  echo "ERROR: remote users.db missing or empty; refusing to mirror" >&2
+  exit 1
+}
+
 mkdir -p "$LOCAL_DIR"
 rsync -az --chmod=go-rwx --delete "$REMOTE:$REMOTE_PATH" "$LOCAL_DIR/"
 
+[ -s "$LOCAL_DIR/users.db" ] || {
+  echo "ERROR: local users.db missing or empty after rsync" >&2
+  exit 1
+}
+
 if command -v sqlite3 >/dev/null 2>&1; then
-  result=$(sqlite3 "$LOCAL_DIR/users.db" "PRAGMA integrity_check;")
+  result=$(sqlite3 -readonly "$LOCAL_DIR/users.db" "PRAGMA integrity_check;")
   if [ "$result" != "ok" ]; then
     echo "ERROR: copied LLDAP database failed integrity_check: $result" >&2
     exit 1
@@ -45,10 +55,18 @@ if [ -z "$SERVER_ADMIN_PASS" ]; then
   echo "could not read LLDAP_LDAP_USER_PASS from $REMOTE" >&2
   exit 1
 fi
+ready=false
 for _ in $(seq 1 30); do
-  curl -sf http://localhost:17170/ >/dev/null 2>&1 && break
+  if curl -sf http://localhost:17170/ >/dev/null 2>&1; then
+    ready=true
+    break
+  fi
   sleep 1
 done
+if [ "$ready" != "true" ]; then
+  echo "ERROR: LLDAP at http://localhost:17170 did not become ready" >&2
+  exit 1
+fi
 # Token via a stdin-fed body, so the server admin password never appears in argv.
 TOKEN=$(printf '{"username":"%s","password":"%s"}' "$ADMIN_USER" "$SERVER_ADMIN_PASS" \
   | curl -fsS -X POST "http://127.0.0.1:17170/auth/simple/login" \

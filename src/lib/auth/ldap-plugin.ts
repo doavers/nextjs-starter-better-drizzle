@@ -15,6 +15,13 @@ const signInLdapBody = z.object({
 
 export const ldapPlugin = (): BetterAuthPlugin => ({
   id: "ldap",
+  rateLimit: [
+    {
+      window: 60,
+      max: 5,
+      pathMatcher: (path: string) => path === "/ldap/sign-in",
+    },
+  ],
   endpoints: {
     signInLdap: createAuthEndpoint(
       "/ldap/sign-in",
@@ -63,10 +70,14 @@ export const ldapPlugin = (): BetterAuthPlugin => ({
               { method: "ldap" },
             );
           } catch (error) {
-            const raced = await ctx.context.internalAdapter.findUserByEmail(normalizedEmail, {
-              includeAccounts: true,
-            });
-            user = raced?.user;
+            try {
+              const raced = await ctx.context.internalAdapter.findUserByEmail(normalizedEmail, {
+                includeAccounts: true,
+              });
+              user = raced?.user;
+            } catch {
+              // Re-read failed; fall through to the original error with cause.
+            }
             if (!user) {
               throw APIError.from(
                 "INTERNAL_SERVER_ERROR",
@@ -81,10 +92,6 @@ export const ldapPlugin = (): BetterAuthPlugin => ({
           throw new APIError("INTERNAL_SERVER_ERROR", {
             message: "Gagal membuat user.",
           });
-        }
-
-        if ((user as { banned?: boolean | null }).banned) {
-          throw new APIError("FORBIDDEN", { message: "Akun ini diblokir." });
         }
 
         const session = await ctx.context.internalAdapter.createSession(user.id, rememberMe === false);

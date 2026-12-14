@@ -112,7 +112,9 @@ export const auth = betterAuth({
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
       if (!LDAP_ENABLED) return;
-      if (ctx.path !== "/sign-in/email" && ctx.path !== "/sign-up/email") return;
+      if (ctx.path !== "/sign-in/email" && ctx.path !== "/sign-up/email" && ctx.path !== "/request-password-reset") {
+        return;
+      }
 
       const email = (ctx.body as { email?: unknown } | undefined)?.email;
       if (typeof email !== "string" || !isLdapEmail(email)) return;
@@ -124,6 +126,17 @@ export const auth = betterAuth({
     }),
   },
   databaseHooks: {
+    user: {
+      create: {
+        before: async (user, ctx) => {
+          if (!LDAP_ENABLED) return;
+          const email = user.email;
+          if (typeof email !== "string" || !isLdapEmail(email)) return;
+          if (ctx?.path === "/ldap/sign-in") return;
+          return false;
+        },
+      },
+    },
     session: {
       create: {
         before: async (session) => {
@@ -168,6 +181,9 @@ export const auth = betterAuth({
   },
   account: {
     modelName: "account",
+    accountLinking: {
+      disableImplicitLinking: LDAP_ENABLED,
+    },
   },
   // END Models configuration
 
