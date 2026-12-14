@@ -70,7 +70,7 @@ async function ProfilePage() {
   ];
 
   return (
-    <main className="mx-auto max-w-screen-xl px-4 py-10">
+    <main className="mx-auto max-w-screen-xl px-4 pt-24 pb-10 md:pt-28 lg:pt-32">
       <Reveal>
         <section className="from-primary/15 via-background to-accent/40 relative overflow-hidden rounded-3xl border bg-gradient-to-br p-8 md:p-12">
           <div
