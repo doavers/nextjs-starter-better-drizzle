@@ -943,3 +943,29 @@ Expected: exit 0 for all three; eslint prints nothing.
 git add "src/app/(auth)/auth/error/page.tsx"
 git commit -m "feat: Bring the auth error page into the motion frame"
 ```
+
+---
+
+## Deviations during execution
+
+Recorded after the tasks ran, so the code above and the code in the tree differ
+in these places:
+
+1. **Page transitions are entrance-only.** `AnimatePresence` with an exit
+   animation showed the next page's content inside the outgoing page, because
+   the App Router replaces the layout's children in place. `pageSlide` became
+   `pageEnter`; the wrapper is keyed by pathname, skips the slide on first
+   paint, and the panel's entrance is clipped with `overflow-x-clip` so it
+   cannot flash a horizontal scrollbar.
+2. **The OTP pop is imperative.** `motion.create(InputOTPSlot)` gave the spring
+   no starting style, so the animation ran from rest to rest and was invisible.
+   `PopSlot` calls `animate(ref.current, { scale: [0.7, 1], opacity: [0.4, 1] })`
+   when a digit lands, and skips it under reduced motion.
+3. **The OTP slots span the form width** (`w-full` group, `w-auto flex-1`
+   slots), matching the Verify button, per the owner's request during the task.
+4. **BrandPanel does not branch its markup on `useReducedMotion`.** The hook is
+   false on the server and true on a reduced-motion client, so the different
+   tree failed hydration. The orbs always render and their loops are simply not
+   started when motion is reduced.
+5. `AuthShell` derives direction and "has navigated" from one render-phase
+   state object, avoiding a `set-state-in-effect` warning.

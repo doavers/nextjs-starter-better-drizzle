@@ -70,13 +70,16 @@ The bottom texts of the brand panel fade up with the same stagger as the logo.
 
 ## Page transitions
 
-- The page area is wrapped in `AnimatePresence mode="wait"` keyed by
-  `usePathname()`.
+- The page area is keyed by `usePathname()` and plays an entrance only.
 - Direction comes from the position in the flow order
   `login → register → forgot-password → new-password → two-factor`. Moving
-  forward slides left (new content enters from the right, old exits left);
-  moving backward slides the other way. Any other target counts as forward.
-- Exit 0.18 s, enter 0.30 s, both with a 40 px slide and `EASE_OUT_EXPO`.
+  forward, the new content enters from the right; moving backward, from the
+  left. Any other target counts as forward.
+- Enter 0.30 s, 40 px slide with `EASE_OUT_EXPO`.
+- No exit animation: the App Router replaces the layout's children in place, so
+  a retained outgoing page already renders the next page's content while it
+  animates out (verified frame by frame during implementation). The first paint
+  skips the slide because the page has its own entrance choreography.
 - The brand panel does not move between pages.
 
 ## Living brand panel (desktop)
@@ -102,7 +105,11 @@ attribute that `AuthPage` sets:
 
 ## Two-factor page (Framer Motion)
 
-- Each OTP slot pops when a digit is filled.
+- Each OTP slot pops when a digit is filled. The slot element is animated
+  imperatively: a custom component wrapped in `motion()` gets no starting
+  style, so a declarative spring only ran from the resting value.
+- The six slots stretch to the full form width, the same width as the Verify
+  button.
 - Switching between authenticator code and backup code uses `AnimatePresence`
   with fade and slide.
 - A wrong code shakes the form once before the message shows.
@@ -131,7 +138,7 @@ The repository has no test runner and none is added. Checks: `tsc`, eslint,
 `next build`, and a Playwright pass on the dev server:
 
 1. Screenshots of all six pages on desktop and mobile.
-2. Login to register and back: old content exits, new content enters in the
+2. Login to register and back: new content enters from the direction of travel in the
    right direction.
 3. A real sign-in still succeeds. A wrong code on the two-factor page shakes
    the form and shows the message. OTP slots pop and the mode switch animates.
