@@ -1,4 +1,20 @@
 {
+  "two-factor": {
+    "title": "Autentikasi Dua Faktor",
+    "description": "Masukkan kode 6 digit dari aplikasi authenticator kamu untuk melanjutkan.",
+    "code-label": "Kode autentikasi",
+    "backup-code-label": "Backup code",
+    "backup-code-placeholder": "XXXXX-XXXXX",
+    "verify": "Verifikasi",
+    "use-backup-code": "Gunakan backup code",
+    "use-authenticator-code": "Gunakan kode authenticator",
+    "back-to-login": "Kembali ke halaman masuk",
+    "invalid-code": "Kode tidak valid. Coba lagi.",
+    "too-many-requests": "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.",
+    "challenge-ended": "Sesi masuk sudah berakhir. Silakan masuk lagi.",
+    "account-locked": "Terlalu banyak percobaan gagal. Akun terkunci selama 15 menit.",
+    "success": "Verifikasi berhasil"
+  },
   "locale-switcher": {
     "title": "Pengalih Bahasa",
     "select-language": "Pilih Bahasa",

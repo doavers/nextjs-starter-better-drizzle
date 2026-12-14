@@ -67,6 +67,12 @@ export function LoginForm() {
         return;
       }
 
+      // A pending second factor replaced the session; the form must not report success.
+      if (data && "twoFactorRedirect" in data && data.twoFactorRedirect) {
+        router.push(AUTH_CONFIG.twoFactorPage);
+        return;
+      }
+
       toast("Login Success");
       router.push(AUTH_CONFIG.afterLoginRedirect);
     } catch (e) {

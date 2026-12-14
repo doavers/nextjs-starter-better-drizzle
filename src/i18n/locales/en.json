@@ -1,4 +1,20 @@
 {
+  "two-factor": {
+    "title": "Two-Factor Authentication",
+    "description": "Enter the 6-digit code from your authenticator app to continue.",
+    "code-label": "Authentication code",
+    "backup-code-label": "Backup code",
+    "backup-code-placeholder": "XXXXX-XXXXX",
+    "verify": "Verify",
+    "use-backup-code": "Use a backup code instead",
+    "use-authenticator-code": "Use an authenticator code instead",
+    "back-to-login": "Back to login",
+    "invalid-code": "That code is not valid. Please try again.",
+    "too-many-requests": "Too many requests. Please wait a moment and try again.",
+    "challenge-ended": "Your sign-in attempt has ended. Please sign in again.",
+    "account-locked": "Too many failed attempts. Your account is locked for 15 minutes.",
+    "success": "Verification successful"
+  },
   "locale-switcher": {
     "title": "Language Switcher",
     "select-language": "Select Language",
