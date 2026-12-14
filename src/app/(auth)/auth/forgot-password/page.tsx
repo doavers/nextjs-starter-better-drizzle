@@ -51,11 +51,17 @@ export default async function ResetPage() {
         </div>
       </div>
 
-      <div className="absolute top-5 flex w-full justify-end lg:px-10">
+      <div className="absolute top-5 flex w-full flex-col justify-end space-y-2 text-right lg:px-10">
         <div className="text-muted-foreground text-sm">
           {t("dont-have-an-account") + " "}
           <Link className="text-foreground" href="register">
             {t("register")}
+          </Link>
+        </div>
+        <div className="text-muted-foreground text-sm">
+          {t("already-have-an-account") + " "}
+          <Link className="text-foreground" href="login">
+            {t("login")}
           </Link>
         </div>
       </div>
