@@ -2,12 +2,14 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
-import { admin, bearer, jwt, organization } from "better-auth/plugins";
+import { admin, bearer, jwt, organization, twoFactor } from "better-auth/plugins";
 import { Resend } from "resend";
 
 import OrganizationInvitationEmail from "@/components/emails/organization-invitation";
 import ForgotPasswordEmail from "@/components/emails/reset-password";
 import VerifyEmail from "@/components/emails/verify-email";
+import { APP_CONFIG } from "@/config/app-config";
+import { MFA_ENABLED } from "@/config/mfa-config";
 import { UserRole } from "@/config/role-config";
 
 import { db } from "../db/drizzle";
@@ -77,6 +79,8 @@ export const auth = betterAuth({
   },
   events: {
     async onSignIn({ user, account, profile }: { user: any; account: any; profile: any }) {
+      // A pending second factor deletes this session right after the hook; do not notify the backend yet.
+      if (user?.twoFactorEnabled) return;
       console.log("user account", { user, account, profile });
       // 👇 send user info to your backend
       await fetch(`${process.env.BACKEND_URL}/api/auth/social-login`, {
@@ -203,6 +207,7 @@ export const auth = betterAuth({
       },
     }),
     nextCookies(),
+    ...(MFA_ENABLED ? [twoFactor({ issuer: APP_CONFIG.name })] : []),
   ],
 });
 
