@@ -1,6 +1,6 @@
 import { Client, InvalidCredentialsError, escapeFilter, type Entry } from "ldapts";
 
-import { LDAP_BASE_DN, LDAP_BIND_DN, LDAP_BIND_PASSWORD, LDAP_PEOPLE_BASE, LDAP_URL } from "@/config/ldap-config";
+import { LDAP_BASE_DN, LDAP_BIND_DN, LDAP_BIND_PASSWORD, LDAP_PEOPLE_BASE, LDAP_URL } from "../../config/ldap-config";
 
 export type LdapProfile = {
   uid: string;
@@ -11,39 +11,65 @@ export type LdapProfile = {
 
 export type LdapAuthResult = { ok: true; profile: LdapProfile } | { ok: false; reason: "invalid" | "unavailable" };
 
+export type LdapClientLike = {
+  bind(dn: string, password: string): Promise<void>;
+  search(
+    base: string,
+    options: { scope: "sub"; filter: string; attributes: string[] },
+  ): Promise<{ searchEntries: Entry[] }>;
+  unbind(): Promise<void>;
+};
+
+export type LdapConnectionConfig = {
+  url: string;
+  baseDn: string;
+  bindDn: string;
+  bindPassword: string;
+  peopleBase: string;
+};
+
 const FIRST = (value: unknown) => {
   if (typeof value === "string") return value;
   if (Array.isArray(value)) return value.find((item): item is string => typeof item === "string");
   return undefined;
 };
 
-const createClient = () =>
+const createClient = (url: string) =>
   new Client({
-    url: LDAP_URL,
+    url,
     timeout: 5000,
     connectTimeout: 5000,
   });
 
-export const authenticateLdap = async (email: string, password: string): Promise<LdapAuthResult> => {
-  if (!LDAP_URL || !LDAP_BASE_DN || !LDAP_BIND_DN || !LDAP_BIND_PASSWORD) {
+export const authenticateLdapWith = async (
+  config: LdapConnectionConfig,
+  email: string,
+  password: string,
+  clientFactory: (url: string) => LdapClientLike,
+): Promise<LdapAuthResult> => {
+  if (password.length === 0) {
+    return { ok: false, reason: "invalid" };
+  }
+
+  if (!config.url || !config.baseDn || !config.bindDn || !config.bindPassword) {
     console.error("LDAP configuration is incomplete");
     return { ok: false, reason: "unavailable" };
   }
 
   const normalizedEmail = email.trim().toLowerCase();
-  const serviceClient = createClient();
+  const serviceClient = clientFactory(config.url);
   let entry: Entry | undefined;
 
   try {
     try {
-      await serviceClient.bind(LDAP_BIND_DN, LDAP_BIND_PASSWORD);
+      await serviceClient.bind(config.bindDn, config.bindPassword);
     } catch (error) {
       console.error("LDAP service bind failed", error instanceof Error ? error.message : error);
       return { ok: false, reason: "unavailable" };
     }
 
     try {
-      const { searchEntries } = await serviceClient.search(LDAP_PEOPLE_BASE, {
+      const { searchEntries } = await serviceClient.search(config.peopleBase, {
         scope: "sub",
         filter: escapeFilter`(mail=${normalizedEmail})`,
         attributes: ["uid", "mail", "displayName", "cn", "givenName", "sn"],
@@ -58,7 +84,7 @@ export const authenticateLdap = async (email: string, password: string): Promise
       return { ok: false, reason: "invalid" };
     }
 
-    const userClient = createClient();
+    const userClient = clientFactory(config.url);
     try {
       await userClient.bind(entry.dn, password);
     } catch (error) {
@@ -88,3 +114,17 @@ export const authenticateLdap = async (email: string, password: string): Promise
     await serviceClient.unbind().catch(() => undefined);
   }
 };
+
+export const authenticateLdap = (email: string, password: string): Promise<LdapAuthResult> =>
+  authenticateLdapWith(
+    {
+      url: LDAP_URL,
+      baseDn: LDAP_BASE_DN,
+      bindDn: LDAP_BIND_DN,
+      bindPassword: LDAP_BIND_PASSWORD,
+      peopleBase: LDAP_PEOPLE_BASE,
+    },
+    email,
+    password,
+    createClient,
+  );

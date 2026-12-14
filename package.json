@@ -29,6 +29,7 @@
     "prettier": "prettier --write */**/*.{js,jsx,json,ts,tsx,scss,css,md}",
     "prepare": "if [ \"$CI\" != \"true\" ]; then husky; fi",
     "generate:presets": "ts-node --esm src/scripts/generate-theme-presets.ts",
+    "check:ldap-auth": "ts-node --compiler-options '{\"module\":\"commonjs\"}' src/scripts/ldap-auth-check.ts",
     "db:generate": "drizzle-kit generate --config drizzle.config.ts",
     "db:migrate": "drizzle-kit migrate --config drizzle.config.ts"
   },
