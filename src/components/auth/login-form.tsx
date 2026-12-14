@@ -22,7 +22,7 @@ const FormSchema = z.object({
   remember: z.boolean().optional(),
 });
 
-export function LoginForm() {
+export function LoginForm({ ldapDomain }: { ldapDomain: string | null }) {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -42,6 +42,37 @@ export function LoginForm() {
     setIsLoading(true);
 
     try {
+      const useLdap =
+        ldapDomain !== null && formData.email.trim().toLowerCase().endsWith(`@${ldapDomain.toLowerCase()}`);
+
+      if (useLdap) {
+        const response = await fetch("/api/auth/ldap/sign-in", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({
+            email: formData.email,
+            password: formData.password,
+            rememberMe: formData.remember,
+          }),
+        });
+
+        if (!response.ok) {
+          const payload = (await response.json().catch(() => null)) as { message?: string } | null;
+          toast(payload?.message ?? "Login Failed!");
+          return;
+        }
+
+        const authToken = response.headers.get("set-auth-token");
+        if (authToken) {
+          localStorage.setItem("bearer_token", authToken);
+        }
+
+        toast("Login Success");
+        router.push(AUTH_CONFIG.afterLoginRedirect);
+        return;
+      }
+
       const { data, error } = await signIn.email(
         {
           email: formData.email,

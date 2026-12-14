@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { AuthPage } from "@/components/auth/auth-page";
 import { LoginForm } from "@/components/auth/login-form";
 import { APP_CONFIG } from "@/config/app-config";
+import { LDAP_DOMAIN, LDAP_ENABLED } from "@/config/ldap-config";
 import { auth } from "@/lib/auth";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -41,7 +42,7 @@ export default async function LoginV2() {
       ]}
       copyright={APP_CONFIG.copyright}
     >
-      <LoginForm />
+      <LoginForm ldapDomain={LDAP_ENABLED ? LDAP_DOMAIN : null} />
     </AuthPage>
   );
 }
