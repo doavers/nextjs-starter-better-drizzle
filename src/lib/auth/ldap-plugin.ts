@@ -62,11 +62,18 @@ export const ldapPlugin = (): BetterAuthPlugin => ({
               },
               { method: "ldap" },
             );
-          } catch {
+          } catch (error) {
             const raced = await ctx.context.internalAdapter.findUserByEmail(normalizedEmail, {
               includeAccounts: true,
             });
             user = raced?.user;
+            if (!user) {
+              throw APIError.from(
+                "INTERNAL_SERVER_ERROR",
+                { code: "INTERNAL_SERVER_ERROR", message: "Gagal membuat user." },
+                { cause: error },
+              );
+            }
           }
         }
 
@@ -74,6 +81,10 @@ export const ldapPlugin = (): BetterAuthPlugin => ({
           throw new APIError("INTERNAL_SERVER_ERROR", {
             message: "Gagal membuat user.",
           });
+        }
+
+        if ((user as { banned?: boolean | null }).banned) {
+          throw new APIError("FORBIDDEN", { message: "Akun ini diblokir." });
         }
 
         const session = await ctx.context.internalAdapter.createSession(user.id, rememberMe === false);
