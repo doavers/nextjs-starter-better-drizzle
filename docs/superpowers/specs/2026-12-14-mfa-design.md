@@ -97,8 +97,9 @@ second factor has no session, so the existing session checks already redirect.
 - Modes: authenticator code, backup code.
 - The top bar shows "Back to login" instead of the register link. The bottom
   bar matches the other auth pages.
-- Token storage moves into a small helper (`src/lib/auth-tokens.ts`) shared by
-  the login form and this form.
+- Token storage needs no new code: the global `fetchOptions.onSuccess` in
+  `auth-client.ts` already stores the bearer token and JWT for every auth
+  response, including successful verification.
 
 Error handling, mapped from plugin error codes:
 
