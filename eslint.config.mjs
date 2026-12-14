@@ -11,10 +11,6 @@ const eslintConfig = defineConfig([
       import: pluginImport,
     },
     rules: {
-      // New eslint-plugin-react-hooks v6 advisory rules — template demo code
-      // predates them. Downgrade until the affected components are refactored.
-      "react-hooks/set-state-in-effect": "warn",
-      "react-hooks/error-boundaries": "warn",
       // Recommended import rules
       "import/order": [
         "error",
@@ -37,6 +33,17 @@ const eslintConfig = defineConfig([
         typescript: true,
         node: true,
       },
+    },
+  },
+  // New eslint-plugin-react-hooks v6 advisory rules — template demo code
+  // predates them. Downgrade until the affected components are refactored.
+  // Same `files` as eslint-config-next: it only defines the react-hooks plugin
+  // for these, and a rule without its plugin fails the whole lint run.
+  {
+    files: ["**/*.{js,jsx,mjs,ts,tsx,mts,cts}"],
+    rules: {
+      "react-hooks/set-state-in-effect": "warn",
+      "react-hooks/error-boundaries": "warn",
     },
   },
   // Override default ignores of eslint-config-next.
