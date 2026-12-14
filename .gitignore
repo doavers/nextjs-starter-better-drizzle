@@ -56,3 +56,6 @@ sync_config.jsonc
 
 # idea
 /.idea/
+
+# local LLDAP backup data
+docker/ldap-local/data/
