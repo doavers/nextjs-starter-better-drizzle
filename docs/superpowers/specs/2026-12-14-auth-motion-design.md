@@ -38,9 +38,9 @@ server components and keep using `getTranslations`.
   description, optional social button and divider, the form slot, the top
   links and the bottom bar. Props:
   - `title: string`, `description: string`
-  - `topLinks: Array<{ text: string; href: string }>`
+  - `topLinks: Array<{ text?: string; label: string; href: string }>`
   - `withSocial?: boolean` (renders `GoogleButton` and the divider)
-  - `footer: { builtWith: string; copyright: string }`
+  - `copyright: string`
   - `children` (the form)
     Each page becomes a short server component that passes translated strings
     and its form. The column, top-bar and bottom-bar markup currently copied in
@@ -48,6 +48,8 @@ server components and keep using `getTranslations`.
 - `src/components/auth/motion/auth-variants.ts` (plain module). Variant objects
   and durations shared by the components above. Reuses `EASE_OUT_EXPO` from
   `src/components/main/motion/motion-primitives.tsx`.
+- `src/styles/auth-motion.css`, imported from `globals.css`. The CSS effects
+  inside the form slot.
 
 Positions and sizes of the existing layout are kept: column `sm:w-[350px]`,
 top links `top-5`, bottom bar `bottom-5`, brand panel hidden below `lg`.
@@ -88,12 +90,13 @@ The bottom texts of the brand panel fade up with the same stagger as the logo.
 
 ## Inside the forms (CSS, forms untouched)
 
-`AuthPage` scopes these to the form slot with Tailwind variants:
+A small stylesheet scopes these to the form slot through the `data-auth-form`
+attribute that `AuthPage` sets:
 
 - Fields (`[data-slot="form-item"]`) and the submit button enter in sequence
   using a keyframe with `animation-fill-mode: backwards`, so nothing flashes
   before its delay.
-- Error messages (`[role="alert"]`) slide in with a light shake each time the
+- Error messages (`[data-slot="form-message"]`) slide in with a light shake each time the
   element appears.
 - The submit button scales to 0.98 while pressed.
 
