@@ -131,6 +131,7 @@
     "papaparse": "^5.7.1",
     "pg": "^8.23.1",
     "postcss": "^8.5.34",
+    "qrcode.react": "^4.2.0",
     "radix-ui": "^1.8.1",
     "react": "^19.3.1",
     "react-day-picker": "^10.0.2",
