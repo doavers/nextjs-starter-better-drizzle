@@ -1,9 +1,11 @@
+import { ArrowRight } from "lucide-react";
 import { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import Breadcrumb from "@/components/main/common/breadcrumb";
 import SectionHeader from "@/components/main/common/section-header";
+import { Reveal } from "@/components/main/motion/motion-primitives";
 import Services from "@/components/main/section/services/services";
 import { APP_CONFIG } from "@/config/app-config";
 
@@ -12,14 +14,24 @@ export const metadata: Metadata = {
   description: "This is our sevices page",
 };
 
-const AboutPage = async () => {
+const ServicesPage = async () => {
   const t = await getTranslations("services");
+
   return (
     <main>
-      <Breadcrumb pageName={t("title")} />
+      <Reveal>
+        <div className="relative overflow-hidden">
+          <div aria-hidden className="pointer-events-none absolute inset-0">
+            <div className="bg-primary/10 absolute -top-32 right-1/4 size-80 rounded-full blur-[110px]" />
+            <div className="bg-chart-3/15 absolute top-10 left-1/5 size-72 rounded-full blur-[100px]" />
+          </div>
+          <Breadcrumb pageName={t("title")} pageDescription={t("description")} />
+        </div>
+      </Reveal>
+
       <Services />
+
       <div className="mx-auto px-4 pt-24 md:px-8 xl:px-0">
-        {/* <!-- Section Title Start --> */}
         <SectionHeader
           headerInfo={{
             title: t("explore-our"),
@@ -27,18 +39,18 @@ const AboutPage = async () => {
             description: t("portfolio-description"),
           }}
         />
-        {/* <!-- Section Title End --> */}
-        <div className="mx-auto mt-12 mb-32 max-w-screen-sm text-center">
+        <Reveal delay={0.2} y={20} className="mx-auto mt-12 mb-32 text-center">
           <Link
             href="/portfolio"
-            className="bg-primary hover:bg-primary/90 inline-flex items-center justify-center rounded-md px-7 py-3 text-center text-base font-medium text-white duration-300 dark:bg-slate-400"
+            className="group bg-foreground text-background hover:bg-primary hover:text-primary-foreground inline-flex items-center justify-center gap-2 rounded-xl px-7 py-3.5 text-base font-semibold shadow-md transition-all duration-300 hover:-translate-y-0.5"
           >
-            {t("explore-our-portfolio")}
+            <span>{t("explore-our-portfolio")}</span>
+            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
           </Link>
-        </div>
+        </Reveal>
       </div>
     </main>
   );
 };
 
-export default AboutPage;
+export default ServicesPage;

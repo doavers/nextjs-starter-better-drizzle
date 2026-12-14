@@ -262,25 +262,30 @@
     "description": "Kami menawarkan berbagai layanan untuk memenuhi kebutuhan teknologi Anda, mulai dari pengembangan web hingga solusi cloud. Tim ahli kami berdedikasi untuk memberikan hasil berkualitas tinggi yang mendorong bisnis Anda maju.",
     "explore-our-services": "Jelajahi Layanan Kami",
     "explore-our-portfolio": "Jelajahi Portofolio Kami",
+    "request-a-quote": "Minta Penawaran",
     "explore-our": "Jelajahi tentang",
     "latest-projects": "Proyek Terbaru Kami",
     "portfolio-description": "Kami bukan hanya pengembang; Kami adalah penenun mimpi digital. Menciptakan pengalaman online yang imersif bukan hanya pekerjaan tetapi panggilan saya. Temukan di bawah bagaimana saya dapat membantu Anda.",
     "service-list": {
       "1": {
         "title": "Pengembangan Web",
-        "description": "Membangun situs web yang responsif dan ramah pengguna yang melibatkan audiens Anda dan mendorong konversi."
+        "description": "Membangun situs web yang responsif dan ramah pengguna yang melibatkan audiens Anda dan mendorong konversi.",
+        "features": ["Desain responsif", "Solusi e-commerce", "Integrasi CMS", "Pengembangan API"]
       },
       "2": {
         "title": "Pengembangan Mobile App",
-        "description": "Menciptakan aplikasi mobile yang intuitif dan kaya fitur untuk platform iOS dan Android."
+        "description": "Menciptakan aplikasi mobile yang intuitif dan kaya fitur untuk platform iOS dan Android.",
+        "features": ["Native iOS & Android", "Cross-platform (React Native)", "Desain UI/UX", "Pengiriman ke App Store"]
       },
       "3": {
         "title": "Solusi Cloud",
-        "description": "Menawarkan layanan cloud yang dapat diskalakan dan aman untuk meningkatkan operasi bisnis Anda."
+        "description": "Menawarkan layanan cloud yang dapat diskalakan dan aman untuk meningkatkan operasi bisnis Anda.",
+        "features": ["Jaminan uptime 99,9%", "Backup otomatis", "Sumber daya yang dapat diskalakan", "Pemantauan 24/7"]
       },
       "4": {
         "title": "Solusi E-commerce",
-        "description": "Mengembangkan platform e-commerce yang kuat yang menyediakan pengalaman berbelanja yang mulus."
+        "description": "Mengembangkan platform e-commerce yang kuat yang menyediakan pengalaman berbelanja yang mulus.",
+        "features": ["Solusi e-commerce", "Pembayaran aman", "Integrasi CMS", "Pengembangan API"]
       }
     }
   },
