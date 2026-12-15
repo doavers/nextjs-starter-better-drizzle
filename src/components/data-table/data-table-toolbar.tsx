@@ -1,7 +1,7 @@
 "use client";
 
 import type { Column, RowData } from "@tanstack/react-table";
-import { CrossIcon } from "lucide-react";
+import { CrossIcon, FileDownIcon } from "lucide-react";
 import * as React from "react";
 
 import { DataTableDateFilter } from "@/components/data-table/data-table-date-filter";
@@ -38,7 +38,7 @@ export function DataTableToolbar<TData extends RowData>({
     <div
       role="toolbar"
       aria-orientation="horizontal"
-      className={cn("mx-4 flex items-start justify-between gap-2 p-1 md:mx-6 lg:mx-8", className)}
+      className={cn("mx-4 flex flex-wrap items-start justify-between gap-2 p-1 md:mx-6 lg:mx-8", className)}
       {...props}
     >
       <div className="flex flex-1 flex-wrap items-center gap-2">
@@ -52,13 +52,19 @@ export function DataTableToolbar<TData extends RowData>({
           </Button>
         )}
       </div>
-      <div className="flex items-center gap-2">
+      <div className="ml-auto flex items-center gap-2">
         {children}
-        <Button className="mr-2" onClick={() => exportToCSV(data, "export_data")}>
-          Export to CSV
+        <Button aria-label="Export to CSV" className="mr-2" onClick={() => exportToCSV(data, "export_data")}>
+          <FileDownIcon />
+          <span>
+            <span className="hidden sm:inline">Export to </span>CSV
+          </span>
         </Button>
-        <Button className="mr-2" onClick={() => exportToXLSX(data, "export_data")}>
-          Export to XLSX
+        <Button aria-label="Export to XLSX" className="mr-2" onClick={() => exportToXLSX(data, "export_data")}>
+          <FileDownIcon />
+          <span>
+            <span className="hidden sm:inline">Export to </span>XLSX
+          </span>
         </Button>
         <DataTableViewOptions table={table} />
       </div>

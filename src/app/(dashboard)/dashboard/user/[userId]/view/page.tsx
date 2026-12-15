@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { v4 as uuidv4 } from "uuid";
 
@@ -36,7 +37,9 @@ export default async function Page(props: PageProps) {
             <p className="text-muted-foreground">
               The user you&apos;re trying to view doesn&apos;t exist or you don&apos;t have permission to access it.
             </p>
-            <Button onClick={() => window.history.back()}>Go Back</Button>
+            <Button asChild>
+              <Link href="/dashboard/user">Go Back</Link>
+            </Button>
           </div>
         </div>
       </PageContainer>

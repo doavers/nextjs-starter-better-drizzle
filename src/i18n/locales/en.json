@@ -1,4 +1,67 @@
 {
+  "profile": {
+    "title": "Profile",
+    "welcome": "Welcome back",
+    "member-since": "Member since",
+    "verified": "Verified",
+    "unverified": "Unverified",
+    "role": "Role",
+    "two-factor": "Two-factor",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "go-to-dashboard": "Go to Dashboard",
+    "settings": "Settings",
+    "quick-links": "Quick links",
+    "dashboard": "Dashboard",
+    "dashboard-description": "Open your workspace",
+    "settings-description": "Profile, security and preferences",
+    "docs": "Docs",
+    "docs-description": "Guides and reference"
+  },
+  "two-factor": {
+    "title": "Two-Factor Authentication",
+    "description": "Enter the 6-digit code from your authenticator app to continue.",
+    "code-label": "Authentication code",
+    "backup-code-label": "Backup code",
+    "backup-code-placeholder": "XXXXX-XXXXX",
+    "verify": "Verify",
+    "use-backup-code": "Use a backup code instead",
+    "use-authenticator-code": "Use an authenticator code instead",
+    "back-to-login": "Back to login",
+    "invalid-code": "That code is not valid. Please try again.",
+    "too-many-requests": "Too many requests. Please wait a moment and try again.",
+    "challenge-ended": "Your sign-in attempt has ended. Please sign in again.",
+    "account-locked": "Too many failed attempts. Your account is locked for 15 minutes.",
+    "success": "Verification successful",
+    "settings": {
+      "title": "Two-Factor Authentication",
+      "description": "Add an extra layer of security to your account.",
+      "status-label": "Status",
+      "status-description": "Use an authenticator app for enhanced security",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "set-up": "Set Up 2FA",
+      "disable": "Disable 2FA",
+      "regenerate-backup-codes": "Regenerate backup codes",
+      "password-title": "Confirm your password",
+      "password-description": "Enter your password to continue.",
+      "password-label": "Password",
+      "cancel": "Cancel",
+      "continue": "Continue",
+      "qr-title": "Scan the QR code",
+      "qr-description": "Use your authenticator app to scan this code.",
+      "manual-key": "Or enter this key manually:",
+      "verify-title": "Enter the 6-digit code",
+      "verify-description": "Enter the code shown in your app to finish setup.",
+      "backup-codes-title": "Save your backup codes",
+      "backup-codes-description": "Each code can be used once if you lose access to your authenticator app. They will not be shown again.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "done": "I have saved my codes",
+      "wrong-password": "Incorrect password.",
+      "generic-error": "Something went wrong. Please try again."
+    }
+  },
   "locale-switcher": {
     "title": "Language Switcher",
     "select-language": "Select Language",
@@ -199,25 +262,30 @@
     "description": "We offer a wide range of services to meet your tech needs, from web development to cloud solutions. Our team of experts is dedicated to delivering high-quality results that drive your business forward.",
     "explore-our-services": "Explore Our Services",
     "explore-our-portfolio": "Explore Our Portfolio",
+    "request-a-quote": "Request a Quote",
     "explore-our": "Explore Our",
     "latest-projects": "Latest Projects",
     "portfolio-description": "We're not just a developer; We’re digital dreamweaver. Crafting immersive online experiences is not just a job but my calling. Discover below how I can help you.",
     "service-list": {
       "1": {
         "title": "Web Development",
-        "description": "Building responsive and user-friendly websites that engage your audience and drive conversions."
+        "description": "Building responsive and user-friendly websites that engage your audience and drive conversions.",
+        "features": ["Responsive Design", "E-commerce Solutions", "CMS Integration", "API Development"]
       },
       "2": {
         "title": "Mobile App Development",
-        "description": "Creating intuitive and feature-rich mobile applications for iOS and Android platforms."
+        "description": "Creating intuitive and feature-rich mobile applications for iOS and Android platforms.",
+        "features": ["Native iOS & Android", "Cross-Platform (React Native)", "UI/UX Design", "App Store Submission"]
       },
       "3": {
         "title": "Cloud Solutions",
-        "description": "Offering scalable and secure cloud services to enhance your business operations."
+        "description": "Offering scalable and secure cloud services to enhance your business operations.",
+        "features": ["99.9% Uptime Guarantee", "Automated Backups", "Scalable Resources", "24/7 Monitoring"]
       },
       "4": {
         "title": "E-commerce Solutions",
-        "description": "Developing robust e-commerce platforms that provide seamless shopping experiences."
+        "description": "Developing robust e-commerce platforms that provide seamless shopping experiences.",
+        "features": ["E-commerce Solutions", "Secure Payment", "CMS Integration", "API Development"]
       }
     }
   },

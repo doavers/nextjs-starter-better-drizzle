@@ -3,9 +3,11 @@ import { Metadata } from "next";
 
 import { Heading } from "@/components/common/heading";
 import PageContainer from "@/components/dashboard/layout/page-container";
+import { TwoFactorSettings } from "@/components/dashboard/settings/two-factor-settings";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { MFA_ENABLED } from "@/config/mfa-config";
 
 export const metadata: Metadata = {
   title: "Dashboard: Settings",
@@ -151,24 +153,7 @@ export default function SettingsPage() {
                   </CardContent>
                 </Card>
 
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Two-Factor Authentication</CardTitle>
-                    <CardDescription>Add an extra layer of security to your account.</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-medium">Enable 2FA</p>
-                        <p className="text-muted-foreground text-sm">Use an authenticator app for enhanced security</p>
-                      </div>
-                      <Badge variant="secondary">Disabled</Badge>
-                    </div>
-                    <button className="rounded-md bg-blue-600 px-4 py-2 text-white transition-colors hover:bg-blue-700">
-                      Set Up 2FA
-                    </button>
-                  </CardContent>
-                </Card>
+                {MFA_ENABLED ? <TwoFactorSettings /> : null}
 
                 <Card>
                   <CardHeader>

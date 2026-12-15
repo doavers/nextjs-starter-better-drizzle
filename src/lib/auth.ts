@@ -1,17 +1,22 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
-import { admin, bearer, jwt, organization } from "better-auth/plugins";
+import { admin, bearer, jwt, organization, twoFactor } from "better-auth/plugins";
 import { Resend } from "resend";
 
 import OrganizationInvitationEmail from "@/components/emails/organization-invitation";
 import ForgotPasswordEmail from "@/components/emails/reset-password";
 import VerifyEmail from "@/components/emails/verify-email";
+import { APP_CONFIG } from "@/config/app-config";
+import { LDAP_ENABLED, isLdapEmail } from "@/config/ldap-config";
+import { MFA_ENABLED } from "@/config/mfa-config";
 import { UserRole } from "@/config/role-config";
 
 import { db } from "../db/drizzle";
 
+import { ldapPlugin } from "./auth/ldap-plugin";
 import { member, owner } from "./auth/permissions";
 
 const resend = new Resend(process.env.RESEND_API_KEY as string);
@@ -77,6 +82,8 @@ export const auth = betterAuth({
   },
   events: {
     async onSignIn({ user, account, profile }: { user: any; account: any; profile: any }) {
+      // A pending second factor deletes this session right after the hook; do not notify the backend yet.
+      if (user?.twoFactorEnabled) return;
       console.log("user account", { user, account, profile });
       // 👇 send user info to your backend
       await fetch(`${process.env.BACKEND_URL}/api/auth/social-login`, {
@@ -102,7 +109,34 @@ export const auth = betterAuth({
       secure: process.env.NODE_ENV === "production",
     },
   },
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (!LDAP_ENABLED) return;
+      if (ctx.path !== "/sign-in/email" && ctx.path !== "/sign-up/email" && ctx.path !== "/request-password-reset") {
+        return;
+      }
+
+      const email = (ctx.body as { email?: unknown } | undefined)?.email;
+      if (typeof email !== "string" || !isLdapEmail(email)) return;
+
+      throw APIError.from("BAD_REQUEST", {
+        code: "USE_LDAP",
+        message: "Domain ini harus login lewat LDAP.",
+      });
+    }),
+  },
   databaseHooks: {
+    user: {
+      create: {
+        before: async (user, ctx) => {
+          if (!LDAP_ENABLED) return;
+          const email = user.email;
+          if (typeof email !== "string" || !isLdapEmail(email)) return;
+          if (ctx?.path === "/ldap/sign-in") return;
+          return false;
+        },
+      },
+    },
     session: {
       create: {
         before: async (session) => {
@@ -147,6 +181,9 @@ export const auth = betterAuth({
   },
   account: {
     modelName: "account",
+    accountLinking: {
+      disableImplicitLinking: LDAP_ENABLED,
+    },
   },
   // END Models configuration
 
@@ -202,7 +239,9 @@ export const auth = betterAuth({
         member,
       },
     }),
+    ldapPlugin(),
     nextCookies(),
+    ...(MFA_ENABLED ? [twoFactor({ issuer: APP_CONFIG.name })] : []),
   ],
 });
 

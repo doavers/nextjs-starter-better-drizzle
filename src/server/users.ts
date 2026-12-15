@@ -43,6 +43,14 @@ export const userEmailSignIn = async (email: string, password: string) => {
       },
     });
 
+    // A second factor is pending; this endpoint does not forward the challenge cookie.
+    if (data && "twoFactorRedirect" in data) {
+      return {
+        success: false,
+        message: "Two-factor authentication is required for this account.",
+      };
+    }
+
     if (data) {
       const { token } = await auth.api.getToken({
         headers: await headers(),

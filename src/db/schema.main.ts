@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import { pgTable, text, timestamp, boolean, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, boolean, pgEnum, integer, index } from "drizzle-orm/pg-core";
 
 import { OrganizationRole, UserRole } from "@/config/role-config";
 
@@ -20,6 +20,7 @@ export const users = pgTable("users", {
   banExpires: timestamp("ban_expires"),
   lastName: text("last_name"),
   isOnboarded: boolean("is_onboarded").default(false),
+  twoFactorEnabled: boolean("two_factor_enabled").default(false).notNull(),
 });
 
 export const sessions = pgTable("sessions", {
@@ -80,6 +81,23 @@ export const jwkss = pgTable("jwkss", {
   alg: text("alg").notNull(),
   crv: text("crv"),
 });
+
+// Export name is the plural model name: the Better Auth adapter runs with usePlural.
+export const twoFactors = pgTable(
+  "two_factors",
+  {
+    id: text("id").primaryKey(),
+    secret: text("secret").notNull(),
+    backupCodes: text("backup_codes").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    verified: boolean("verified").default(true),
+    failedVerificationCount: integer("failed_verification_count").default(0),
+    lockedUntil: timestamp("locked_until"),
+  },
+  (table) => [index("two_factors_secret_idx").on(table.secret), index("two_factors_user_id_idx").on(table.userId)],
+);
 
 export const organizations = pgTable("organizations", {
   id: text("id").primaryKey(),
