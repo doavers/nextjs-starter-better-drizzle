@@ -41,6 +41,8 @@ published on the host.
 - Local 2FA is bypassed for LDAP sign-in. Enforce MFA upstream if needed.
 - The external API login (`POST /api/v1/auth/login`) rejects LDAP-domain emails.
 - Errors are generic: wrong user and wrong password are indistinguishable.
+- LDAP sign-in is throttled per email address (5 attempts per 60 seconds,
+  in-memory). The limit is per app instance.
 - The local 2FA switch (`MFA_ENABLED`) is independent of LDAP.
 
 ## Operations

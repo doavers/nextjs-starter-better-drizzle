@@ -3,6 +3,7 @@ import { strict as assert } from "node:assert";
 import { InvalidCredentialsError, type Entry } from "ldapts";
 
 import { authenticateLdapWith, type LdapClientLike, type LdapConnectionConfig } from "../lib/auth/ldap";
+import { clearLdapRateLimit, isLdapRateLimited } from "../lib/auth/ldap-rate-limit";
 
 const config: LdapConnectionConfig = {
   url: "ldap://localhost:3890",
@@ -119,6 +120,30 @@ const main = async () => {
     assert.equal(result.ok, true);
     assert.equal(service.unbindCalls, 1);
     assert.equal(user.unbindCalls, 1);
+  });
+
+  await check("rate limit allows five attempts then blocks the sixth", async () => {
+    const key = "rate-limit-six@example.test";
+    for (let i = 0; i < 5; i += 1) {
+      assert.equal(isLdapRateLimited(key), false, `attempt ${i + 1} should be allowed`);
+    }
+    assert.equal(isLdapRateLimited(key), true);
+  });
+
+  await check("clearLdapRateLimit resets a blocked key", async () => {
+    const key = "rate-limit-reset@example.test";
+    for (let i = 0; i < 5; i += 1) assert.equal(isLdapRateLimited(key), false);
+    assert.equal(isLdapRateLimited(key), true);
+    clearLdapRateLimit(key);
+    assert.equal(isLdapRateLimited(key), false);
+  });
+
+  await check("rate limit keys are isolated", async () => {
+    const blocked = "rate-limit-blocked@example.test";
+    const other = "rate-limit-other@example.test";
+    for (let i = 0; i < 5; i += 1) assert.equal(isLdapRateLimited(blocked), false);
+    assert.equal(isLdapRateLimited(blocked), true);
+    assert.equal(isLdapRateLimited(other), false);
   });
 
   await check("displayName wins over cn and givenName", async () => {

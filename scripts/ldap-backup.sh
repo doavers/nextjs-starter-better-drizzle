@@ -9,32 +9,38 @@ ADMIN_USER="admin"
 LOCAL_ADMIN_PASSWORD="local-development-only-0000000000000000"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LOCAL_DIR="$ROOT_DIR/docker/ldap-local/data"
+STAGE_DIR="$ROOT_DIR/docker/ldap-local/.stage"
+PREVIOUS_DIR="$ROOT_DIR/docker/ldap-local/.previous"
+
+# Stage-only cleanup: the live copy is never touched until validation passes.
+trap 'rm -rf "$STAGE_DIR"' EXIT
 
 ssh "$REMOTE" "test -s '${REMOTE_PATH%/}/users.db'" || {
   echo "ERROR: remote users.db missing or empty; refusing to mirror" >&2
   exit 1
 }
 
-mkdir -p "$LOCAL_DIR"
-rsync -az --chmod=go-rwx --delete "$REMOTE:$REMOTE_PATH" "$LOCAL_DIR/"
+rm -rf "$STAGE_DIR"
+mkdir -p "$STAGE_DIR"
+rsync -az --delete --chmod=go-rwx "$REMOTE:$REMOTE_PATH" "$STAGE_DIR/"
 
-[ -s "$LOCAL_DIR/users.db" ] || {
-  echo "ERROR: local users.db missing or empty after rsync" >&2
+[ -s "$STAGE_DIR/users.db" ] || {
+  echo "ERROR: staged users.db missing or empty after rsync" >&2
   exit 1
 }
 
-if command -v sqlite3 >/dev/null 2>&1; then
-  result=$(sqlite3 -readonly "$LOCAL_DIR/users.db" "PRAGMA integrity_check;")
-  if [ "$result" != "ok" ]; then
-    echo "ERROR: copied LLDAP database failed integrity_check: $result" >&2
-    exit 1
-  fi
-else
-  echo "WARNING: sqlite3 not found; skipping integrity_check of copied users.db" >&2
+if ! command -v sqlite3 >/dev/null 2>&1; then
+  echo "ERROR: sqlite3 not found; cannot validate staged users.db" >&2
+  exit 1
+fi
+result=$(sqlite3 -readonly "$STAGE_DIR/users.db" "PRAGMA integrity_check;")
+if [ "$result" != "ok" ]; then
+  echo "ERROR: staged LLDAP database failed integrity_check: $result" >&2
+  exit 1
 fi
 
-chmod -R go-rwx "$LOCAL_DIR"
-
+# Read both remote secrets BEFORE stopping the local container, so an SSH
+# failure cannot leave the existing copy removed.
 # users.db passwords are encrypted with a key derived from the server's seed,
 # and LLDAP refuses to boot when that key changes. The seed in the backed-up
 # lldap_config.toml is only a placeholder, so read the live one from the
@@ -44,9 +50,6 @@ if [ -z "$LLDAP_KEY_SEED" ]; then
   echo "could not read LLDAP_KEY_SEED from $REMOTE" >&2
   exit 1
 fi
-export LLDAP_KEY_SEED
-docker compose -f "$ROOT_DIR/docker/ldap-local/compose.yml" up -d --force-recreate
-unset LLDAP_KEY_SEED
 
 # The copied users.db keeps the server's admin password. Reset the local admin
 # to the documented dev password from compose.yml.
@@ -55,6 +58,22 @@ if [ -z "$SERVER_ADMIN_PASS" ]; then
   echo "could not read LLDAP_LDAP_USER_PASS from $REMOTE" >&2
   exit 1
 fi
+
+export LLDAP_KEY_SEED
+docker compose -f "$ROOT_DIR/docker/ldap-local/compose.yml" down
+
+rm -rf "$PREVIOUS_DIR"
+if [ -d "$LOCAL_DIR" ]; then
+  mv "$LOCAL_DIR" "$PREVIOUS_DIR"
+fi
+mv "$STAGE_DIR" "$LOCAL_DIR"
+rm -rf "$PREVIOUS_DIR"
+
+chmod -R go-rwx "$LOCAL_DIR"
+
+docker compose -f "$ROOT_DIR/docker/ldap-local/compose.yml" up -d --force-recreate
+unset LLDAP_KEY_SEED
+
 ready=false
 for _ in $(seq 1 30); do
   if curl -sf http://localhost:17170/ >/dev/null 2>&1; then

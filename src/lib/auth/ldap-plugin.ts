@@ -6,6 +6,7 @@ import { z } from "zod";
 import { isLdapEmail } from "@/config/ldap-config";
 import { UserRole } from "@/config/role-config";
 import { authenticateLdap } from "@/lib/auth/ldap";
+import { clearLdapRateLimit, isLdapRateLimited } from "@/lib/auth/ldap-rate-limit";
 
 const signInLdapBody = z.object({
   email: z.string().email(),
@@ -15,13 +16,6 @@ const signInLdapBody = z.object({
 
 export const ldapPlugin = (): BetterAuthPlugin => ({
   id: "ldap",
-  rateLimit: [
-    {
-      window: 60,
-      max: 5,
-      pathMatcher: (path: string) => path === "/ldap/sign-in",
-    },
-  ],
   endpoints: {
     signInLdap: createAuthEndpoint(
       "/ldap/sign-in",
@@ -39,6 +33,13 @@ export const ldapPlugin = (): BetterAuthPlugin => ({
           });
         }
 
+        const rateLimitKey = email.trim().toLowerCase();
+        if (isLdapRateLimited(rateLimitKey)) {
+          throw new APIError("TOO_MANY_REQUESTS", {
+            message: "Terlalu banyak percobaan. Coba lagi nanti.",
+          });
+        }
+
         const result = await authenticateLdap(email, password);
         if (!result.ok) {
           if (result.reason === "unavailable") {
@@ -50,6 +51,8 @@ export const ldapPlugin = (): BetterAuthPlugin => ({
             message: "Email atau password salah.",
           });
         }
+
+        clearLdapRateLimit(rateLimitKey);
 
         const normalizedEmail = result.profile.email.toLowerCase();
         const existing = await ctx.context.internalAdapter.findUserByEmail(normalizedEmail, {
