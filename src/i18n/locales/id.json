@@ -426,5 +426,86 @@
     "unsubscribe": "Berhenti berlangganan",
     "copyright": "Hak Cipta",
     "all-rights-reserved": "Semua hak dilindungi undang-undang."
+  },
+  "settings": {
+    "title": "Pengaturan",
+    "description": "Kelola pengaturan akun, preferensi, dan konfigurasi organisasi Anda",
+    "tabs": {
+      "profile": "Profil",
+      "security": "Keamanan",
+      "notifications": "Notifikasi",
+      "organization": "Organisasi",
+      "preferences": "Preferensi"
+    },
+    "profile": {
+      "personal-info": "Informasi Pribadi",
+      "personal-info-desc": "Perbarui data pribadi dan informasi profil Anda.",
+      "account": "Akun",
+      "account-desc": "Detail akun Anda saat ini.",
+      "full-name": "Nama Lengkap",
+      "name-placeholder": "Nama Anda",
+      "email": "Alamat Email",
+      "role": "Peran",
+      "email-verified": "Email terverifikasi",
+      "yes": "Ya",
+      "no": "Tidak",
+      "member-since": "Anggota sejak",
+      "save": "Simpan Perubahan",
+      "saving": "Menyimpan...",
+      "updated": "Profil berhasil diperbarui.",
+      "name-invalid": "Nama harus 2 sampai 100 karakter.",
+      "update-failed": "Gagal memperbarui profil.",
+      "not-authenticated": "Belum login."
+    },
+    "security": {
+      "change-password": "Ubah Password",
+      "change-password-desc": "Perbarui password untuk menjaga keamanan akun Anda.",
+      "current-password": "Password Saat Ini",
+      "new-password": "Password Baru",
+      "confirm-password": "Konfirmasi Password Baru",
+      "update-password": "Perbarui Password",
+      "updating": "Memperbarui...",
+      "ldap-managed": "Password untuk akun ini dikelola oleh LDAP. Ubah password melalui server LDAP.",
+      "password-too-short": "Password baru minimal 8 karakter.",
+      "password-mismatch": "Konfirmasi password baru tidak cocok.",
+      "password-updated": "Password berhasil diperbarui.",
+      "password-failed": "Gagal memperbarui password.",
+      "sessions": "Sesi Aktif",
+      "sessions-desc": "Kelola sesi login aktif Anda.",
+      "sessions-loading": "Memuat sesi...",
+      "sessions-empty": "Tidak ada sesi aktif.",
+      "unknown-device": "Perangkat tidak dikenal",
+      "unknown-ip": "IP tidak dikenal",
+      "signed-in": "masuk",
+      "active": "Aktif",
+      "revoke": "Cabut",
+      "revoke-others": "Cabut sesi lain",
+      "session-revoked": "Sesi dicabut.",
+      "sessions-revoked": "Sesi lain dicabut.",
+      "session-revoke-failed": "Gagal mencabut sesi.",
+      "sessions-revoke-failed": "Gagal mencabut sesi lain.",
+      "sessions-load-failed": "Gagal memuat sesi."
+    },
+    "notifications": {
+      "email-title": "Notifikasi Email",
+      "email-desc": "Atur notifikasi email yang ingin Anda terima.",
+      "security-alerts": "Peringatan Keamanan",
+      "security-alerts-desc": "Dapatkan notifikasi tentang event keamanan"
+    },
+    "organization": {
+      "title": "Pengaturan Organisasi",
+      "desc": "Organisasi tempat Anda menjadi anggota dan peran Anda di dalamnya.",
+      "empty": "Anda belum menjadi anggota organisasi mana pun."
+    },
+    "preferences": {
+      "appearance": "Tampilan",
+      "appearance-desc": "Sesuaikan tampilan dashboard dan bahasa Anda.",
+      "theme": "Tema",
+      "theme-light": "Terang",
+      "theme-dark": "Gelap",
+      "language": "Bahasa",
+      "english": "English",
+      "indonesian": "Bahasa Indonesia"
+    }
   }
 }

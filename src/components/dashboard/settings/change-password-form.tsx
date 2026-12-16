@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -9,27 +10,24 @@ import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
 
 export function ChangePasswordForm({ isLdapUser }: { isLdapUser: boolean }) {
+  const t = useTranslations("settings");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [pending, startTransition] = useTransition();
 
   if (isLdapUser) {
-    return (
-      <p className="text-muted-foreground text-sm">
-        Password akun ini dikelola oleh LDAP. Ubah password melalui server LDAP.
-      </p>
-    );
+    return <p className="text-muted-foreground text-sm">{t("security.ldap-managed")}</p>;
   }
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (newPassword.length < 8) {
-      toast.error("New password must be at least 8 characters.");
+      toast.error(t("security.password-too-short"));
       return;
     }
     if (newPassword !== confirmPassword) {
-      toast.error("New password and confirmation do not match.");
+      toast.error(t("security.password-mismatch"));
       return;
     }
 
@@ -40,10 +38,10 @@ export function ChangePasswordForm({ isLdapUser }: { isLdapUser: boolean }) {
         revokeOtherSessions: false,
       });
       if (error) {
-        toast.error(error.message ?? "Failed to update password.");
+        toast.error(error.message ?? t("security.password-failed"));
         return;
       }
-      toast.success("Password updated.");
+      toast.success(t("security.password-updated"));
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
@@ -53,7 +51,7 @@ export function ChangePasswordForm({ isLdapUser }: { isLdapUser: boolean }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="current-password">Current Password</Label>
+        <Label htmlFor="current-password">{t("security.current-password")}</Label>
         <Input
           id="current-password"
           type="password"
@@ -65,7 +63,7 @@ export function ChangePasswordForm({ isLdapUser }: { isLdapUser: boolean }) {
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="new-password">New Password</Label>
+        <Label htmlFor="new-password">{t("security.new-password")}</Label>
         <Input
           id="new-password"
           type="password"
@@ -78,7 +76,7 @@ export function ChangePasswordForm({ isLdapUser }: { isLdapUser: boolean }) {
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="confirm-password">Confirm New Password</Label>
+        <Label htmlFor="confirm-password">{t("security.confirm-password")}</Label>
         <Input
           id="confirm-password"
           type="password"
@@ -91,7 +89,7 @@ export function ChangePasswordForm({ isLdapUser }: { isLdapUser: boolean }) {
         />
       </div>
       <Button type="submit" disabled={pending}>
-        {pending ? "Updating..." : "Update Password"}
+        {pending ? t("security.updating") : t("security.update-password")}
       </Button>
     </form>
   );

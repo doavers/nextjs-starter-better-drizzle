@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 
 import { setUserLocale } from "@/actions/locale";
@@ -9,9 +10,9 @@ import type { Locale } from "@/i18n/config";
 import { setValueToCookie } from "@/lib/cookie";
 import { updateThemeMode } from "@/lib/theme-utils";
 import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
-import { THEME_MODE_OPTIONS } from "@/types/preferences/theme";
 
 export function PreferencesForm({ locale }: { locale: Locale }) {
+  const t = useTranslations("settings");
   const router = useRouter();
   const themeMode = usePreferencesStore((state) => state.themeMode);
   const setThemeMode = usePreferencesStore((state) => state.setThemeMode);
@@ -34,22 +35,19 @@ export function PreferencesForm({ locale }: { locale: Locale }) {
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="preference-theme">Theme</Label>
+        <Label htmlFor="preference-theme">{t("preferences.theme")}</Label>
         <select
           id="preference-theme"
           value={themeMode}
           onChange={(event) => void handleThemeChange(event.target.value)}
           className="h-9 w-full rounded-md border px-3 text-sm"
         >
-          {THEME_MODE_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
+          <option value="light">{t("preferences.theme-light")}</option>
+          <option value="dark">{t("preferences.theme-dark")}</option>
         </select>
       </div>
       <div className="space-y-2">
-        <Label htmlFor="preference-language">Language</Label>
+        <Label htmlFor="preference-language">{t("preferences.language")}</Label>
         <select
           id="preference-language"
           value={locale}
@@ -57,8 +55,8 @@ export function PreferencesForm({ locale }: { locale: Locale }) {
           onChange={(event) => handleLocaleChange(event.target.value)}
           className="h-9 w-full rounded-md border px-3 text-sm"
         >
-          <option value="en">English</option>
-          <option value="id">Bahasa Indonesia</option>
+          <option value="en">{t("preferences.english")}</option>
+          <option value="id">{t("preferences.indonesian")}</option>
         </select>
       </div>
     </div>

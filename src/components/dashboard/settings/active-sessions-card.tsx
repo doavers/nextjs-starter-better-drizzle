@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { toast } from "sonner";
 
@@ -18,6 +19,7 @@ type SessionItem = {
 };
 
 export function ActiveSessionsCard() {
+  const t = useTranslations("settings");
   const { data: sessionData } = useSession();
   const currentSessionId = sessionData?.session?.id;
   const [pending, startTransition] = useTransition();
@@ -30,7 +32,7 @@ export function ActiveSessionsCard() {
     queryKey: ["account", "sessions"],
     queryFn: async () => {
       const result = await authClient.listSessions();
-      if (result.error) throw new Error(result.error.message ?? "Failed to load sessions.");
+      if (result.error) throw new Error(result.error.message ?? t("security.sessions-load-failed"));
       return (result.data ?? []) as SessionItem[];
     },
   });
@@ -39,10 +41,10 @@ export function ActiveSessionsCard() {
     startTransition(async () => {
       const result = await authClient.revokeSession({ token });
       if (result.error) {
-        toast.error(result.error.message ?? "Failed to revoke session.");
+        toast.error(result.error.message ?? t("security.session-revoke-failed"));
         return;
       }
-      toast.success("Session revoked.");
+      toast.success(t("security.session-revoked"));
       await refetch();
     });
   };
@@ -51,10 +53,10 @@ export function ActiveSessionsCard() {
     startTransition(async () => {
       const result = await authClient.revokeOtherSessions();
       if (result.error) {
-        toast.error(result.error.message ?? "Failed to revoke sessions.");
+        toast.error(result.error.message ?? t("security.sessions-revoke-failed"));
         return;
       }
-      toast.success("Other sessions revoked.");
+      toast.success(t("security.sessions-revoked"));
       await refetch();
     });
   };
@@ -64,9 +66,9 @@ export function ActiveSessionsCard() {
   return (
     <div className="space-y-4">
       {isLoading ? (
-        <p className="text-muted-foreground text-sm">Loading sessions...</p>
+        <p className="text-muted-foreground text-sm">{t("security.sessions-loading")}</p>
       ) : sessions.length === 0 ? (
-        <p className="text-muted-foreground text-sm">No active sessions.</p>
+        <p className="text-muted-foreground text-sm">{t("security.sessions-empty")}</p>
       ) : (
         <div className="space-y-3">
           {sessions.map((item) => {
@@ -74,13 +76,14 @@ export function ActiveSessionsCard() {
             return (
               <div key={item.id} className="flex items-center justify-between rounded-md border p-3">
                 <div className="min-w-0 space-y-0.5">
-                  <p className="truncate text-sm font-medium">{item.userAgent || "Unknown device"}</p>
+                  <p className="truncate text-sm font-medium">{item.userAgent || t("security.unknown-device")}</p>
                   <p className="text-muted-foreground text-xs">
-                    {item.ipAddress || "Unknown IP"} · signed in {new Date(item.createdAt).toLocaleString()}
+                    {item.ipAddress || t("security.unknown-ip")} · {t("security.signed-in")}{" "}
+                    {new Date(item.createdAt).toLocaleString()}
                   </p>
                 </div>
                 {isCurrent ? (
-                  <Badge variant="outline">Active</Badge>
+                  <Badge variant="outline">{t("security.active")}</Badge>
                 ) : (
                   <Button
                     variant="ghost"
@@ -89,7 +92,7 @@ export function ActiveSessionsCard() {
                     disabled={pending}
                     onClick={() => handleRevoke(item.token)}
                   >
-                    Revoke
+                    {t("security.revoke")}
                   </Button>
                 )}
               </div>
@@ -99,7 +102,7 @@ export function ActiveSessionsCard() {
       )}
       {hasOtherSessions && (
         <Button variant="outline" size="sm" disabled={pending} onClick={handleRevokeOthers}>
-          Revoke other sessions
+          {t("security.revoke-others")}
         </Button>
       )}
     </div>

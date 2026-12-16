@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { Settings, User, Shield, Bell, Building, Globe } from "lucide-react";
 import { Metadata } from "next";
 import { headers } from "next/headers";
+import { getTranslations } from "next-intl/server";
 
 import { getUserLocale } from "@/actions/locale";
 import { Heading } from "@/components/common/heading";
@@ -32,6 +33,7 @@ const SETTINGS_TABS = ["profile", "security", "notifications", "organization", "
 
 export default async function SettingsPage() {
   const session = await auth.api.getSession({ headers: await headers() });
+  const t = await getTranslations("settings");
   const currentUser = session?.user.id
     ? await db.query.users.findFirst({ where: eq(users.id, session.user.id) })
     : null;
@@ -53,11 +55,7 @@ export default async function SettingsPage() {
       <div className="flex flex-1 flex-col space-y-6">
         {/* Header Section */}
         <div className="space-y-1">
-          <Heading
-            title="Settings"
-            description="Manage your account settings, preferences, and organization configuration"
-            icon={<Settings className="h-6 w-6" />}
-          />
+          <Heading title={t("title")} description={t("description")} icon={<Settings className="h-6 w-6" />} />
         </div>
 
         {/* Main Content */}
@@ -66,23 +64,23 @@ export default async function SettingsPage() {
             <TabsList className="grid h-auto w-full grid-cols-2 gap-1 p-1 md:grid-cols-3 lg:grid-cols-5">
               <TabsTrigger value="profile" className="flex h-auto flex-col items-center gap-1 py-3">
                 <User className="h-4 w-4" />
-                <span className="text-xs">Profile</span>
+                <span className="text-xs">{t("tabs.profile")}</span>
               </TabsTrigger>
               <TabsTrigger value="security" className="flex h-auto flex-col items-center gap-1 py-3">
                 <Shield className="h-4 w-4" />
-                <span className="text-xs">Security</span>
+                <span className="text-xs">{t("tabs.security")}</span>
               </TabsTrigger>
               <TabsTrigger value="notifications" className="flex h-auto flex-col items-center gap-1 py-3">
                 <Bell className="h-4 w-4" />
-                <span className="text-xs">Notifications</span>
+                <span className="text-xs">{t("tabs.notifications")}</span>
               </TabsTrigger>
               <TabsTrigger value="organization" className="flex h-auto flex-col items-center gap-1 py-3">
                 <Building className="h-4 w-4" />
-                <span className="text-xs">Organization</span>
+                <span className="text-xs">{t("tabs.organization")}</span>
               </TabsTrigger>
               <TabsTrigger value="preferences" className="flex h-auto flex-col items-center gap-1 py-3">
                 <Globe className="h-4 w-4" />
-                <span className="text-xs">Preferences</span>
+                <span className="text-xs">{t("tabs.preferences")}</span>
               </TabsTrigger>
             </TabsList>
 
@@ -91,8 +89,8 @@ export default async function SettingsPage() {
               <div className="grid gap-6 md:grid-cols-2">
                 <Card>
                   <CardHeader>
-                    <CardTitle>Personal Information</CardTitle>
-                    <CardDescription>Update your personal details and profile information.</CardDescription>
+                    <CardTitle>{t("profile.personal-info")}</CardTitle>
+                    <CardDescription>{t("profile.personal-info-desc")}</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <ProfileForm initialName={currentUser?.name ?? session?.user.name ?? ""} email={email} />
@@ -101,24 +99,24 @@ export default async function SettingsPage() {
 
                 <Card>
                   <CardHeader>
-                    <CardTitle>Account</CardTitle>
-                    <CardDescription>Your current account details.</CardDescription>
+                    <CardTitle>{t("profile.account")}</CardTitle>
+                    <CardDescription>{t("profile.account-desc")}</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3 text-sm">
                     <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Role</span>
+                      <span className="text-muted-foreground">{t("profile.role")}</span>
                       <Badge variant="secondary" className="capitalize">
                         {currentUser?.role ?? session?.user.role ?? "user"}
                       </Badge>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Email verified</span>
-                      <span>{currentUser?.emailVerified ? "Yes" : "No"}</span>
+                      <span className="text-muted-foreground">{t("profile.email-verified")}</span>
+                      <span>{currentUser?.emailVerified ? t("profile.yes") : t("profile.no")}</span>
                     </div>
                     {currentUser?.createdAt && (
                       <div className="flex items-center justify-between">
-                        <span className="text-muted-foreground">Member since</span>
-                        <span>{new Date(currentUser.createdAt).toLocaleDateString()}</span>
+                        <span className="text-muted-foreground">{t("profile.member-since")}</span>
+                        <span>{new Date(currentUser.createdAt).toLocaleDateString(locale)}</span>
                       </div>
                     )}
                   </CardContent>
@@ -131,8 +129,8 @@ export default async function SettingsPage() {
               <div className="grid gap-6 md:grid-cols-2">
                 <Card>
                   <CardHeader>
-                    <CardTitle>Change Password</CardTitle>
-                    <CardDescription>Update your password to keep your account secure.</CardDescription>
+                    <CardTitle>{t("security.change-password")}</CardTitle>
+                    <CardDescription>{t("security.change-password-desc")}</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <ChangePasswordForm isLdapUser={isLdapUser} />
@@ -143,8 +141,8 @@ export default async function SettingsPage() {
 
                 <Card>
                   <CardHeader>
-                    <CardTitle>Active Sessions</CardTitle>
-                    <CardDescription>Manage your active login sessions.</CardDescription>
+                    <CardTitle>{t("security.sessions")}</CardTitle>
+                    <CardDescription>{t("security.sessions-desc")}</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <ActiveSessionsCard />
@@ -157,14 +155,14 @@ export default async function SettingsPage() {
             <TabsContent value="notifications" className="mt-6 space-y-6">
               <Card>
                 <CardHeader>
-                  <CardTitle>Email Notifications</CardTitle>
-                  <CardDescription>Configure which email notifications you receive.</CardDescription>
+                  <CardTitle>{t("notifications.email-title")}</CardTitle>
+                  <CardDescription>{t("notifications.email-desc")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="font-medium">Security Alerts</p>
-                      <p className="text-muted-foreground text-sm">Get notified about security-related events</p>
+                      <p className="font-medium">{t("notifications.security-alerts")}</p>
+                      <p className="text-muted-foreground text-sm">{t("notifications.security-alerts-desc")}</p>
                     </div>
                     <SecurityAlertsToggle enabled={currentUser?.securityAlertsEnabled ?? true} />
                   </div>
@@ -176,14 +174,14 @@ export default async function SettingsPage() {
             <TabsContent value="organization" className="mt-6 space-y-6">
               <Card>
                 <CardHeader>
-                  <CardTitle>Organization Settings</CardTitle>
-                  <CardDescription>Organizations you belong to and your role in each.</CardDescription>
+                  <CardTitle>{t("organization.title")}</CardTitle>
+                  <CardDescription>{t("organization.desc")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   {memberships.length === 0 ? (
                     <div className="py-8 text-center">
                       <Building className="text-muted-foreground mx-auto mb-4 h-12 w-12" />
-                      <p className="text-muted-foreground">You are not a member of any organization yet.</p>
+                      <p className="text-muted-foreground">{t("organization.empty")}</p>
                     </div>
                   ) : (
                     memberships.map((membership) => (
@@ -207,8 +205,8 @@ export default async function SettingsPage() {
               <div className="grid gap-6 md:grid-cols-2">
                 <Card>
                   <CardHeader>
-                    <CardTitle>Appearance</CardTitle>
-                    <CardDescription>Customize your dashboard appearance and language.</CardDescription>
+                    <CardTitle>{t("preferences.appearance")}</CardTitle>
+                    <CardDescription>{t("preferences.appearance-desc")}</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <PreferencesForm locale={locale} />

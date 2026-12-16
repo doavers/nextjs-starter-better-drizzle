@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -9,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export function ProfileForm({ initialName, email }: { initialName: string; email: string }) {
+  const t = useTranslations("settings");
   const [name, setName] = useState(initialName);
   const [pending, startTransition] = useTransition();
 
@@ -27,12 +29,12 @@ export function ProfileForm({ initialName, email }: { initialName: string; email
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="profile-name">Full Name</Label>
+        <Label htmlFor="profile-name">{t("profile.full-name")}</Label>
         <Input
           id="profile-name"
           value={name}
           onChange={(event) => setName(event.target.value)}
-          placeholder="Your name"
+          placeholder={t("profile.name-placeholder")}
           disabled={pending}
           required
           minLength={2}
@@ -40,11 +42,11 @@ export function ProfileForm({ initialName, email }: { initialName: string; email
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="profile-email">Email Address</Label>
+        <Label htmlFor="profile-email">{t("profile.email")}</Label>
         <Input id="profile-email" type="email" value={email} disabled readOnly />
       </div>
       <Button type="submit" disabled={pending || name.trim() === initialName}>
-        {pending ? "Saving..." : "Save Changes"}
+        {pending ? t("profile.saving") : t("profile.save")}
       </Button>
     </form>
   );
