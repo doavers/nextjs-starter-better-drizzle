@@ -30,6 +30,8 @@ export type AuditInput = {
 };
 
 export const recordAudit = async (input: AuditInput): Promise<void> => {
+  const eventType = typeof input?.eventType === "string" ? input.eventType : "unknown";
+
   try {
     await db.insert(auditLogs).values({
       eventType: input.eventType,
@@ -48,11 +50,15 @@ export const recordAudit = async (input: AuditInput): Promise<void> => {
       metadata: input.metadata ? (redact(input.metadata) as Record<string, unknown>) : null,
     });
   } catch (error) {
-    logger.error("audit.recordAudit failed", {
-      additionalInfo: {
-        eventType: input.eventType,
-        error: error instanceof Error ? error.message : String(error),
-      },
-    });
+    try {
+      logger.error("audit.recordAudit failed", {
+        additionalInfo: {
+          eventType,
+          error: error instanceof Error ? error.message : String(error),
+        },
+      });
+    } catch {
+      // Swallow logging failures so audit never breaks the caller.
+    }
   }
 };
