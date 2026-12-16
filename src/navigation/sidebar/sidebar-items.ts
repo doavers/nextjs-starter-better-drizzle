@@ -1,4 +1,4 @@
-import { Kanban, Users, LayoutDashboard, Building2, type LucideIcon } from "lucide-react";
+import { Kanban, Users, LayoutDashboard, Building2, ScrollText, type LucideIcon } from "lucide-react";
 
 import { UserRole } from "@/config/role-config";
 
@@ -90,6 +90,12 @@ export const sidebarItems: NavGroup[] = [
             requiredRole: [UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.USER],
           },
         ],
+      },
+      {
+        title: "Audit Log",
+        url: "/dashboard/audit-log",
+        icon: ScrollText,
+        requiredRole: [UserRole.SUPERADMIN, UserRole.ADMIN],
       },
       // {
       //   title: "Roles",
