@@ -2,6 +2,7 @@
 
 import { EditIcon, EllipsisIcon, TrashIcon, EyeIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { v4 as uuidv4 } from "uuid";
 
@@ -27,6 +28,7 @@ interface CellActionProps {
 }
 
 export const CellAction: React.FC<CellActionProps> = ({ data, mode = "normal" }) => {
+  const t = useTranslations("dashboard.users");
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
@@ -40,14 +42,14 @@ export const CellAction: React.FC<CellActionProps> = ({ data, mode = "normal" })
 
         if (result.code === "00") {
           toast({
-            title: "Success",
-            description: "User deleted successfully.",
+            title: t("actions.success-title"),
+            description: t("actions.deleted"),
           });
           router.refresh();
         } else {
           toast({
-            title: "Error",
-            description: result.message || "Failed to delete user.",
+            title: t("actions.error-title"),
+            description: result.message || t("actions.delete-failed"),
             variant: "destructive",
           });
         }
@@ -82,31 +84,31 @@ export const CellAction: React.FC<CellActionProps> = ({ data, mode = "normal" })
         onClose={() => setOpen(false)}
         onConfirm={onConfirm}
         loading={isPending}
-        title="Delete User"
-        description={`Are you sure you want to delete ${data.name}? This action cannot be undone.`}
+        title={t("actions.delete-title")}
+        description={t("actions.delete-desc", { name: data.name })}
       />
       {mode === "dropdown" ? (
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="h-8 w-8 p-0" disabled={isPending}>
-              <span className="sr-only">Open menu</span>
+              <span className="sr-only">{t("actions.open-menu")}</span>
               <EllipsisIcon className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+            <DropdownMenuLabel>{t("actions.actions")}</DropdownMenuLabel>
             <DropdownMenuItem onClick={handleView}>
               <EyeIcon className="mr-2 h-4 w-4" />
-              View Details
+              {t("actions.view-details")}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={handleEdit}>
               <EditIcon className="mr-2 h-4 w-4" />
-              Edit User
+              {t("actions.edit-user")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleDelete} className="text-red-600 focus:text-red-600" disabled={isPending}>
               <TrashIcon className="mr-2 h-4 w-4" />
-              Delete User
+              {t("actions.delete-user")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -118,7 +120,7 @@ export const CellAction: React.FC<CellActionProps> = ({ data, mode = "normal" })
             className="h-8 w-8 p-0"
             onClick={handleView}
             disabled={isPending}
-            title="View Details"
+            title={t("actions.view-details")}
           >
             <EyeIcon className="h-4 w-4" />
           </Button>
@@ -128,7 +130,7 @@ export const CellAction: React.FC<CellActionProps> = ({ data, mode = "normal" })
             className="h-8 w-8 p-0"
             onClick={handleEdit}
             disabled={isPending}
-            title="Edit User"
+            title={t("actions.edit-user")}
           >
             <EditIcon className="h-4 w-4" />
           </Button>
@@ -138,7 +140,7 @@ export const CellAction: React.FC<CellActionProps> = ({ data, mode = "normal" })
             className="h-8 w-8 p-0 text-red-600 hover:bg-red-50 hover:text-red-600"
             onClick={handleDelete}
             disabled={isPending}
-            title="Delete User"
+            title={t("actions.delete-user")}
           >
             <TrashIcon className="h-4 w-4" />
           </Button>

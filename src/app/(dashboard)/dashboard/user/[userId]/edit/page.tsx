@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { v4 as uuidv4 } from "uuid";
 
@@ -13,7 +14,8 @@ import { requireAdmin } from "@/lib/server-access-control";
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { userId } = await params;
-  return { title: userId === "new" ? "Dashboard : Add User" : "Dashboard : Edit User" };
+  const t = await getTranslations("dashboard.users");
+  return { title: userId === "new" ? t("page-title-new") : t("page-title-edit") };
 }
 
 type PageProps = { params: Promise<{ userId: string }> };
@@ -21,6 +23,7 @@ type PageProps = { params: Promise<{ userId: string }> };
 export default async function EditUserPage(props: PageProps) {
   // Require admin or superadmin role to access user management
   await requireAdmin();
+  const t = await getTranslations("dashboard.users");
 
   const traceId = uuidv4();
   const params = await props.params;
@@ -35,12 +38,10 @@ export default async function EditUserPage(props: PageProps) {
       <PageContainer scrollable>
         <div className="flex-1 space-y-4">
           <div className="flex flex-col items-center justify-center space-y-4 py-12">
-            <h1 className="text-2xl font-semibold">User Not Found</h1>
-            <p className="text-muted-foreground">
-              The user you&apos;re trying to edit doesn&apos;t exist or you don&apos;t have permission to access it.
-            </p>
+            <h1 className="text-2xl font-semibold">{t("not-found")}</h1>
+            <p className="text-muted-foreground">{t("not-found-edit")}</p>
             <Button asChild>
-              <Link href="/dashboard/user">Go Back</Link>
+              <Link href="/dashboard/user">{t("go-back")}</Link>
             </Button>
           </div>
         </div>
@@ -52,7 +53,10 @@ export default async function EditUserPage(props: PageProps) {
     <PageContainer scrollable>
       <div className="flex-1 space-y-4">
         <Suspense fallback={<FormCardSkeleton />}>
-          <UserForm initialData={(userResult?.data ?? null) as any} pageTitle={isNew ? "Add New User" : "Edit User"} />
+          <UserForm
+            initialData={(userResult?.data ?? null) as any}
+            pageTitle={isNew ? t("form.add-title") : t("form.edit-title")}
+          />
         </Suspense>
       </div>
     </PageContainer>

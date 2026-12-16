@@ -2,6 +2,7 @@
 "use client";
 
 import { UserPlusIcon, TrashIcon, ShieldIcon, UserIcon, UsersIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition, useEffect, useCallback } from "react";
 
 import { getOrganizationMembersAction, removeMemberAction } from "@/actions/common/organization-action";
@@ -32,6 +33,7 @@ interface OrganizationMembersListProps {
 }
 
 export function OrganizationMembersList({ organizationId, traceId, onRefresh }: OrganizationMembersListProps) {
+  const t = useTranslations("dashboard.organization");
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
@@ -50,8 +52,8 @@ export function OrganizationMembersList({ organizationId, traceId, onRefresh }: 
       } else {
         // Handle API error response
         toast({
-          title: "Error",
-          description: result.message || "Failed to fetch members.",
+          title: t("actions.error"),
+          description: result.message || t("members.fetch-failed"),
           variant: "destructive",
         });
         setMembers([]); // Clear members on error
@@ -59,8 +61,8 @@ export function OrganizationMembersList({ organizationId, traceId, onRefresh }: 
     } catch (error) {
       console.error("Error fetching members:", error);
       toast({
-        title: "Error",
-        description: "Failed to fetch members.",
+        title: t("actions.error"),
+        description: t("members.fetch-failed"),
         variant: "destructive",
       });
       setMembers([]); // Clear members on error
@@ -87,22 +89,22 @@ export function OrganizationMembersList({ organizationId, traceId, onRefresh }: 
 
         if (result.code === "00") {
           toast({
-            title: "Success",
-            description: "Member removed successfully.",
+            title: t("actions.success"),
+            description: t("members.removed"),
           });
           // Refresh the members list
           fetchMembers();
         } else {
           toast({
-            title: "Error",
-            description: result.message || "Failed to remove member.",
+            title: t("actions.error"),
+            description: result.message || t("members.remove-failed"),
             variant: "destructive",
           });
         }
       } catch {
         toast({
-          title: "Error",
-          description: "Failed to remove member.",
+          title: t("actions.error"),
+          description: t("members.remove-failed"),
           variant: "destructive",
         });
       } finally {
@@ -143,14 +145,14 @@ export function OrganizationMembersList({ organizationId, traceId, onRefresh }: 
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle>Team Members</CardTitle>
+              <CardTitle>{t("members.team-title")}</CardTitle>
               <CardDescription>
-                Manage who has access to {currentOrganization?.name || "your organization"}
+                {t("members.team-desc", { name: currentOrganization?.name || t("members.your-organization") })}
               </CardDescription>
             </div>
             <Button onClick={() => setIsInviteModalOpen(true)} className="flex items-center gap-2">
               <UserPlusIcon className="h-4 w-4" />
-              Invite Member
+              {t("members.invite")}
             </Button>
           </div>
         </CardHeader>
@@ -158,19 +160,17 @@ export function OrganizationMembersList({ organizationId, traceId, onRefresh }: 
           {isLoading ? (
             <div className="py-8 text-center">
               <div className="border-primary mx-auto h-12 w-12 animate-spin rounded-full border-b-2"></div>
-              <p className="text-muted-foreground mt-2 text-sm">Loading members...</p>
+              <p className="text-muted-foreground mt-2 text-sm">{t("members.loading")}</p>
             </div>
           ) : members.length === 0 ? (
             <div className="py-8 text-center">
               <UsersIcon className="text-muted-foreground mx-auto h-12 w-12" />
-              <h3 className="mt-2 text-sm font-semibold">No members yet</h3>
-              <p className="text-muted-foreground mt-1 text-sm">
-                Get started by inviting team members to your organization.
-              </p>
+              <h3 className="mt-2 text-sm font-semibold">{t("members.no-members")}</h3>
+              <p className="text-muted-foreground mt-1 text-sm">{t("members.no-members-desc")}</p>
               <div className="mt-6">
                 <Button onClick={() => setIsInviteModalOpen(true)}>
                   <UserPlusIcon className="mr-2 h-4 w-4" />
-                  Invite First Member
+                  {t("members.invite-first")}
                 </Button>
               </div>
             </div>
@@ -195,7 +195,7 @@ export function OrganizationMembersList({ organizationId, traceId, onRefresh }: 
                       </div>
                       <p className="text-muted-foreground text-sm">{member.email}</p>
                       <p className="text-muted-foreground text-xs">
-                        Joined {new Date(member.createdAt).toLocaleDateString()}
+                        {t("members.joined")} {new Date(member.createdAt).toLocaleDateString()}
                       </p>
                     </div>
                   </div>
@@ -208,7 +208,7 @@ export function OrganizationMembersList({ organizationId, traceId, onRefresh }: 
                         disabled={isPending}
                       >
                         <TrashIcon className="h-4 w-4" />
-                        Remove
+                        {t("members.remove")}
                       </Button>
                     )}
                   </div>
@@ -234,8 +234,11 @@ export function OrganizationMembersList({ organizationId, traceId, onRefresh }: 
         onClose={() => setDeleteModalOpen(false)}
         onConfirm={confirmRemoveMember}
         loading={isPending}
-        title="Remove Member"
-        description={`Are you sure you want to remove ${selectedMember?.name} from ${currentOrganization?.name}? This action cannot be undone.`}
+        title={t("members.remove-title")}
+        description={t("members.remove-desc", {
+          member: selectedMember?.name ?? "",
+          organization: currentOrganization?.name ?? "",
+        })}
       />
     </>
   );

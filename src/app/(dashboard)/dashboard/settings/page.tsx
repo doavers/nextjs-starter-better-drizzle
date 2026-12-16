@@ -2,17 +2,26 @@ import { eq } from "drizzle-orm";
 import { Settings, User, Shield, Bell, Building, Globe } from "lucide-react";
 import { Metadata } from "next";
 import { headers } from "next/headers";
+import { getTranslations } from "next-intl/server";
 
+import { getUserLocale } from "@/actions/locale";
 import { Heading } from "@/components/common/heading";
 import PageContainer from "@/components/dashboard/layout/page-container";
+import { ActiveSessionsCard } from "@/components/dashboard/settings/active-sessions-card";
+import { ChangePasswordForm } from "@/components/dashboard/settings/change-password-form";
+import { HashTabs } from "@/components/dashboard/settings/hash-tabs";
+import { PreferencesForm } from "@/components/dashboard/settings/preferences-form";
+import { ProfileForm } from "@/components/dashboard/settings/profile-form";
 import { SecurityAlertsToggle } from "@/components/dashboard/settings/security-alerts-toggle";
 import { TwoFactorSettings } from "@/components/dashboard/settings/two-factor-settings";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { LDAP_DOMAIN, LDAP_ENABLED } from "@/config/ldap-config";
 import { MFA_ENABLED } from "@/config/mfa-config";
 import { db } from "@/db/drizzle";
-import { users } from "@/db/schema";
+import { members, users } from "@/db/schema";
+import type { Locale } from "@/i18n/config";
 import { auth } from "@/lib/auth";
 
 export const metadata: Metadata = {
@@ -20,47 +29,58 @@ export const metadata: Metadata = {
   description: "Manage your account settings, preferences, and organization configuration",
 };
 
+const SETTINGS_TABS = ["profile", "security", "notifications", "organization", "preferences"];
+
 export default async function SettingsPage() {
   const session = await auth.api.getSession({ headers: await headers() });
+  const t = await getTranslations("settings");
   const currentUser = session?.user.id
     ? await db.query.users.findFirst({ where: eq(users.id, session.user.id) })
     : null;
+
+  const locale = (await getUserLocale()) as Locale;
+
+  const memberships = session?.user.id
+    ? await db.query.members.findMany({
+        where: eq(members.userId, session.user.id),
+        with: { organization: true },
+      })
+    : [];
+
+  const email = currentUser?.email ?? session?.user.email ?? "";
+  const isLdapUser = LDAP_ENABLED && LDAP_DOMAIN.length > 0 && email.toLowerCase().endsWith(`@${LDAP_DOMAIN}`);
 
   return (
     <PageContainer scrollable={false}>
       <div className="flex flex-1 flex-col space-y-6">
         {/* Header Section */}
         <div className="space-y-1">
-          <Heading
-            title="Settings"
-            description="Manage your account settings, preferences, and organization configuration"
-            icon={<Settings className="h-6 w-6" />}
-          />
+          <Heading title={t("title")} description={t("description")} icon={<Settings className="h-6 w-6" />} />
         </div>
 
         {/* Main Content */}
         <div className="flex-1">
-          <Tabs defaultValue="profile" className="mx-auto w-full max-w-6xl">
+          <HashTabs defaultTab="profile" tabs={SETTINGS_TABS} className="mx-auto w-full max-w-6xl">
             <TabsList className="grid h-auto w-full grid-cols-2 gap-1 p-1 md:grid-cols-3 lg:grid-cols-5">
               <TabsTrigger value="profile" className="flex h-auto flex-col items-center gap-1 py-3">
                 <User className="h-4 w-4" />
-                <span className="text-xs">Profile</span>
+                <span className="text-xs">{t("tabs.profile")}</span>
               </TabsTrigger>
               <TabsTrigger value="security" className="flex h-auto flex-col items-center gap-1 py-3">
                 <Shield className="h-4 w-4" />
-                <span className="text-xs">Security</span>
+                <span className="text-xs">{t("tabs.security")}</span>
               </TabsTrigger>
               <TabsTrigger value="notifications" className="flex h-auto flex-col items-center gap-1 py-3">
                 <Bell className="h-4 w-4" />
-                <span className="text-xs">Notifications</span>
+                <span className="text-xs">{t("tabs.notifications")}</span>
               </TabsTrigger>
               <TabsTrigger value="organization" className="flex h-auto flex-col items-center gap-1 py-3">
                 <Building className="h-4 w-4" />
-                <span className="text-xs">Organization</span>
+                <span className="text-xs">{t("tabs.organization")}</span>
               </TabsTrigger>
               <TabsTrigger value="preferences" className="flex h-auto flex-col items-center gap-1 py-3">
                 <Globe className="h-4 w-4" />
-                <span className="text-xs">Preferences</span>
+                <span className="text-xs">{t("tabs.preferences")}</span>
               </TabsTrigger>
             </TabsList>
 
@@ -69,60 +89,36 @@ export default async function SettingsPage() {
               <div className="grid gap-6 md:grid-cols-2">
                 <Card>
                   <CardHeader>
-                    <CardTitle>Personal Information</CardTitle>
-                    <CardDescription>Update your personal details and profile information.</CardDescription>
+                    <CardTitle>{t("profile.personal-info")}</CardTitle>
+                    <CardDescription>{t("profile.personal-info-desc")}</CardDescription>
                   </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium">Full Name</label>
-                      <input
-                        type="text"
-                        className="w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                        placeholder="John Doe"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium">Email Address</label>
-                      <input
-                        type="email"
-                        className="w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                        placeholder="john@example.com"
-                        disabled
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium">Bio</label>
-                      <textarea
-                        className="w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                        rows={3}
-                        placeholder="Tell us about yourself..."
-                      />
-                    </div>
-                    <button className="rounded-md bg-blue-600 px-4 py-2 text-white transition-colors hover:bg-blue-700">
-                      Save Changes
-                    </button>
+                  <CardContent>
+                    <ProfileForm initialName={currentUser?.name ?? session?.user.name ?? ""} email={email} />
                   </CardContent>
                 </Card>
 
                 <Card>
                   <CardHeader>
-                    <CardTitle>Profile Picture</CardTitle>
-                    <CardDescription>Upload and manage your profile avatar.</CardDescription>
+                    <CardTitle>{t("profile.account")}</CardTitle>
+                    <CardDescription>{t("profile.account-desc")}</CardDescription>
                   </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="flex items-center space-x-4">
-                      <div className="flex h-20 w-20 items-center justify-center rounded-full bg-gray-200">
-                        <User className="h-8 w-8 text-gray-400" />
-                      </div>
-                      <div className="space-y-2">
-                        <button className="rounded-md bg-blue-600 px-4 py-2 text-white transition-colors hover:bg-blue-700">
-                          Upload Photo
-                        </button>
-                        <button className="rounded-md px-4 py-2 text-red-600 transition-colors hover:bg-red-50">
-                          Remove
-                        </button>
-                      </div>
+                  <CardContent className="space-y-3 text-sm">
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground">{t("profile.role")}</span>
+                      <Badge variant="secondary" className="capitalize">
+                        {currentUser?.role ?? session?.user.role ?? "user"}
+                      </Badge>
                     </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground">{t("profile.email-verified")}</span>
+                      <span>{currentUser?.emailVerified ? t("profile.yes") : t("profile.no")}</span>
+                    </div>
+                    {currentUser?.createdAt && (
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">{t("profile.member-since")}</span>
+                        <span>{new Date(currentUser.createdAt).toLocaleDateString(locale)}</span>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               </div>
@@ -133,34 +129,11 @@ export default async function SettingsPage() {
               <div className="grid gap-6 md:grid-cols-2">
                 <Card>
                   <CardHeader>
-                    <CardTitle>Change Password</CardTitle>
-                    <CardDescription>Update your password to keep your account secure.</CardDescription>
+                    <CardTitle>{t("security.change-password")}</CardTitle>
+                    <CardDescription>{t("security.change-password-desc")}</CardDescription>
                   </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium">Current Password</label>
-                      <input
-                        type="password"
-                        className="w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium">New Password</label>
-                      <input
-                        type="password"
-                        className="w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium">Confirm New Password</label>
-                      <input
-                        type="password"
-                        className="w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                      />
-                    </div>
-                    <button className="rounded-md bg-blue-600 px-4 py-2 text-white transition-colors hover:bg-blue-700">
-                      Update Password
-                    </button>
+                  <CardContent>
+                    <ChangePasswordForm isLdapUser={isLdapUser} />
                   </CardContent>
                 </Card>
 
@@ -168,26 +141,11 @@ export default async function SettingsPage() {
 
                 <Card>
                   <CardHeader>
-                    <CardTitle>Active Sessions</CardTitle>
-                    <CardDescription>Manage your active login sessions.</CardDescription>
+                    <CardTitle>{t("security.sessions")}</CardTitle>
+                    <CardDescription>{t("security.sessions-desc")}</CardDescription>
                   </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between rounded-md border p-3">
-                        <div>
-                          <p className="font-medium">Chrome on macOS</p>
-                          <p className="text-muted-foreground text-sm">Current session</p>
-                        </div>
-                        <Badge variant="outline">Active</Badge>
-                      </div>
-                      <div className="flex items-center justify-between rounded-md border p-3">
-                        <div>
-                          <p className="font-medium">Safari on iPhone</p>
-                          <p className="text-muted-foreground text-sm">Last active 2 hours ago</p>
-                        </div>
-                        <button className="text-sm text-red-600 hover:text-red-700">Revoke</button>
-                      </div>
-                    </div>
+                  <CardContent>
+                    <ActiveSessionsCard />
                   </CardContent>
                 </Card>
               </div>
@@ -197,41 +155,16 @@ export default async function SettingsPage() {
             <TabsContent value="notifications" className="mt-6 space-y-6">
               <Card>
                 <CardHeader>
-                  <CardTitle>Email Notifications</CardTitle>
-                  <CardDescription>Configure which email notifications you receive.</CardDescription>
+                  <CardTitle>{t("notifications.email-title")}</CardTitle>
+                  <CardDescription>{t("notifications.email-desc")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-medium">Security Alerts</p>
-                        <p className="text-muted-foreground text-sm">Get notified about security-related events</p>
-                      </div>
-                      <SecurityAlertsToggle enabled={currentUser?.securityAlertsEnabled ?? true} />
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="font-medium">{t("notifications.security-alerts")}</p>
+                      <p className="text-muted-foreground text-sm">{t("notifications.security-alerts-desc")}</p>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-medium">Product Updates</p>
-                        <p className="text-muted-foreground text-sm">Stay informed about new features and updates</p>
-                      </div>
-                      <input type="checkbox" defaultChecked className="h-4 w-4" />
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-medium">Weekly Digest</p>
-                        <p className="text-muted-foreground text-sm">Get a weekly summary of your activity</p>
-                      </div>
-                      <input type="checkbox" className="h-4 w-4" />
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-medium">Organization Invitations</p>
-                        <p className="text-muted-foreground text-sm">
-                          Notifications when invited to join organizations
-                        </p>
-                      </div>
-                      <input type="checkbox" defaultChecked className="h-4 w-4" />
-                    </div>
+                    <SecurityAlertsToggle enabled={currentUser?.securityAlertsEnabled ?? true} />
                   </div>
                 </CardContent>
               </Card>
@@ -241,16 +174,28 @@ export default async function SettingsPage() {
             <TabsContent value="organization" className="mt-6 space-y-6">
               <Card>
                 <CardHeader>
-                  <CardTitle>Organization Settings</CardTitle>
-                  <CardDescription>Manage your organization&apos;s configuration and settings.</CardDescription>
+                  <CardTitle>{t("organization.title")}</CardTitle>
+                  <CardDescription>{t("organization.desc")}</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="py-8 text-center">
-                    <Building className="text-muted-foreground mx-auto mb-4 h-12 w-12" />
-                    <p className="text-muted-foreground">
-                      Organization settings will appear here once you join an organization.
-                    </p>
-                  </div>
+                <CardContent className="space-y-3">
+                  {memberships.length === 0 ? (
+                    <div className="py-8 text-center">
+                      <Building className="text-muted-foreground mx-auto mb-4 h-12 w-12" />
+                      <p className="text-muted-foreground">{t("organization.empty")}</p>
+                    </div>
+                  ) : (
+                    memberships.map((membership) => (
+                      <div key={membership.id} className="flex items-center justify-between rounded-md border p-3">
+                        <div>
+                          <p className="font-medium">{membership.organization.name}</p>
+                          <p className="text-muted-foreground text-xs">/{membership.organization.slug}</p>
+                        </div>
+                        <Badge variant="outline" className="capitalize">
+                          {membership.role}
+                        </Badge>
+                      </div>
+                    ))
+                  )}
                 </CardContent>
               </Card>
             </TabsContent>
@@ -260,57 +205,16 @@ export default async function SettingsPage() {
               <div className="grid gap-6 md:grid-cols-2">
                 <Card>
                   <CardHeader>
-                    <CardTitle>Appearance</CardTitle>
-                    <CardDescription>Customize your dashboard appearance.</CardDescription>
+                    <CardTitle>{t("preferences.appearance")}</CardTitle>
+                    <CardDescription>{t("preferences.appearance-desc")}</CardDescription>
                   </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium">Theme</label>
-                      <select className="w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                        <option>Light</option>
-                        <option>Dark</option>
-                        <option>System</option>
-                      </select>
-                    </div>
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium">Language</label>
-                      <select className="w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                        <option>English</option>
-                        <option>Spanish</option>
-                        <option>French</option>
-                      </select>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Regional Settings</CardTitle>
-                    <CardDescription>Configure your regional preferences.</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium">Time Zone</label>
-                      <select className="w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                        <option>UTC-08:00 Pacific Time</option>
-                        <option>UTC-05:00 Eastern Time</option>
-                        <option>UTC+00:00 London</option>
-                        <option>UTC+01:00 Paris</option>
-                      </select>
-                    </div>
-                    <div className="space-y-2">
-                      <label className="text-sm font-medium">Date Format</label>
-                      <select className="w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                        <option>MM/DD/YYYY</option>
-                        <option>DD/MM/YYYY</option>
-                        <option>YYYY-MM-DD</option>
-                      </select>
-                    </div>
+                  <CardContent>
+                    <PreferencesForm locale={locale} />
                   </CardContent>
                 </Card>
               </div>
             </TabsContent>
-          </Tabs>
+          </HashTabs>
         </div>
       </div>
     </PageContainer>

@@ -2,6 +2,7 @@
 
 import type { Column, RowData } from "@tanstack/react-table";
 import { CrossIcon, FileDownIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import * as React from "react";
 
 import { DataTableDateFilter } from "@/components/data-table/data-table-date-filter";
@@ -26,6 +27,7 @@ export function DataTableToolbar<TData extends RowData>({
   className,
   ...props
 }: DataTableToolbarProps<TData>) {
+  const t = useTranslations("dashboard.common");
   const isFiltered = table.state.columnFilters.length > 0;
 
   const columns = React.useMemo(() => table.getAllColumns().filter((column) => column.getCanFilter()), [table]);
@@ -46,25 +48,29 @@ export function DataTableToolbar<TData extends RowData>({
           <DataTableToolbarFilter key={column.id} column={column} />
         ))}
         {isFiltered && (
-          <Button aria-label="Reset filters" variant="outline" size="sm" className="border-dashed" onClick={onReset}>
+          <Button
+            aria-label={t("reset-filters")}
+            variant="outline"
+            size="sm"
+            className="border-dashed"
+            onClick={onReset}
+          >
             <CrossIcon />
-            Reset
+            {t("reset")}
           </Button>
         )}
       </div>
       <div className="ml-auto flex items-center gap-2">
         {children}
-        <Button aria-label="Export to CSV" className="mr-2" onClick={() => exportToCSV(data, "export_data")}>
+        <Button aria-label={t("export-csv")} className="mr-2" onClick={() => exportToCSV(data, "export_data")}>
           <FileDownIcon />
-          <span>
-            <span className="hidden sm:inline">Export to </span>CSV
-          </span>
+          <span className="hidden sm:inline">{t("export-csv")}</span>
+          <span className="sm:hidden">CSV</span>
         </Button>
-        <Button aria-label="Export to XLSX" className="mr-2" onClick={() => exportToXLSX(data, "export_data")}>
+        <Button aria-label={t("export-xlsx")} className="mr-2" onClick={() => exportToXLSX(data, "export_data")}>
           <FileDownIcon />
-          <span>
-            <span className="hidden sm:inline">Export to </span>XLSX
-          </span>
+          <span className="hidden sm:inline">{t("export-xlsx")}</span>
+          <span className="sm:hidden">XLSX</span>
         </Button>
         <DataTableViewOptions table={table} />
       </div>

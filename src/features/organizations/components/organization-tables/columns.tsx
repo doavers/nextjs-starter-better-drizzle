@@ -2,6 +2,8 @@
 
 import { Column, ColumnDef } from "@tanstack/react-table";
 import { Text, Users } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useMemo } from "react";
 
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -10,11 +12,13 @@ import { OrganizationType } from "@/types/common/organization-type";
 
 import { CellAction } from "./cell-action";
 
-export const columns: ColumnDef<TDataTableFeatures, OrganizationType>[] = [
+type Translator = (key: string, values?: Record<string, string | number>) => string;
+
+export const createOrganizationColumns = (t: Translator): ColumnDef<TDataTableFeatures, OrganizationType>[] => [
   {
     accessorKey: "logo",
     id: "avatar",
-    header: "LOGO",
+    header: t("columns.logo"),
     cell: ({ row }) => {
       const logoUrl = row.original.logo;
       const name = row.original.name;
@@ -35,7 +39,7 @@ export const columns: ColumnDef<TDataTableFeatures, OrganizationType>[] = [
     id: "name",
     accessorKey: "name",
     header: ({ column }: { column: Column<TDataTableFeatures, OrganizationType, unknown> }) => (
-      <DataTableColumnHeader column={column} title="NAME" />
+      <DataTableColumnHeader column={column} title={t("columns.name")} />
     ),
     cell: ({ row }) => {
       const name = row.original.name;
@@ -49,8 +53,8 @@ export const columns: ColumnDef<TDataTableFeatures, OrganizationType>[] = [
       );
     },
     meta: {
-      label: "Name",
-      placeholder: "Search organizations...",
+      label: t("columns.name-label"),
+      placeholder: t("columns.search-placeholder"),
       variant: "text",
       icon: Text,
     },
@@ -59,7 +63,7 @@ export const columns: ColumnDef<TDataTableFeatures, OrganizationType>[] = [
   {
     accessorKey: "memberCount",
     header: ({ column }: { column: Column<TDataTableFeatures, OrganizationType, unknown> }) => (
-      <DataTableColumnHeader column={column} title="MEMBERS" />
+      <DataTableColumnHeader column={column} title={t("columns.members")} />
     ),
     cell: ({ cell }) => {
       const memberCount = cell.getValue() as number;
@@ -75,7 +79,7 @@ export const columns: ColumnDef<TDataTableFeatures, OrganizationType>[] = [
   {
     accessorKey: "createdAt",
     header: ({ column }: { column: Column<TDataTableFeatures, OrganizationType, unknown> }) => (
-      <DataTableColumnHeader column={column} title="CREATED AT" />
+      <DataTableColumnHeader column={column} title={t("columns.created-at")} />
     ),
     cell: ({ cell }) => {
       const createdAt = cell.getValue() as string;
@@ -97,7 +101,14 @@ export const columns: ColumnDef<TDataTableFeatures, OrganizationType>[] = [
   },
   {
     id: "actions",
-    header: "ACTIONS",
+    header: t("columns.actions"),
     cell: ({ row }) => <CellAction data={row.original} />,
   },
 ];
+
+export const useOrganizationColumns = () => {
+  const t = useTranslations("dashboard.organization");
+  return useMemo(() => createOrganizationColumns(t), [t]);
+};
+
+export const columns = createOrganizationColumns((key) => key);

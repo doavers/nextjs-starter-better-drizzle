@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { parseDate } from "chrono-node";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { v4 as uuidv4 } from "uuid";
@@ -26,6 +27,7 @@ import { UserFormSchema } from "@/schemas/user";
 import UserType from "@/types/common/user-type";
 
 export default function UserForm({ initialData, pageTitle }: { initialData: UserType | null; pageTitle: string }) {
+  const t = useTranslations("dashboard.users");
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | undefined>("");
@@ -74,7 +76,7 @@ export default function UserForm({ initialData, pageTitle }: { initialData: User
       }
 
       if (result.code === "00") {
-        setSuccess(`User ${isEditing ? "updated" : "created"} successfully.`);
+        setSuccess(t(isEditing ? "form.updated-success" : "form.created-success"));
         if (!isEditing) {
           form.reset();
           setTimeout(() => {
@@ -82,10 +84,10 @@ export default function UserForm({ initialData, pageTitle }: { initialData: User
           }, 1500);
         }
       } else {
-        setError(result.message || `Failed to ${isEditing ? "update" : "create"} user.`);
+        setError(result.message || t(isEditing ? "form.update-failed" : "form.create-failed"));
       }
     } catch (error) {
-      setError(`An error occurred: ${error instanceof Error ? error.message : "Unknown error"}`);
+      setError(t("form.error-occurred", { message: error instanceof Error ? error.message : t("form.unknown-error") }));
     } finally {
       setLoading(false);
     }
@@ -95,11 +97,7 @@ export default function UserForm({ initialData, pageTitle }: { initialData: User
     <Card className="mx-auto w-full max-w-4xl">
       <CardHeader>
         <CardTitle className="text-left text-2xl font-bold">{pageTitle}</CardTitle>
-        <CardDescription>
-          {isEditing
-            ? "Update user information and permissions."
-            : "Create a new user account with appropriate permissions."}
-        </CardDescription>
+        <CardDescription>{isEditing ? t("form.edit-desc") : t("form.create-desc")}</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -111,7 +109,7 @@ export default function UserForm({ initialData, pageTitle }: { initialData: User
               render={({ field }) => (
                 <div className="space-y-2">
                   <FormItem className="w-full">
-                    <FormLabel className="text-base font-medium">Profile Image</FormLabel>
+                    <FormLabel className="text-base font-medium">{t("form.profile-image")}</FormLabel>
                     <FormControl>
                       <FileUploader
                         value={field.value}
@@ -129,21 +127,19 @@ export default function UserForm({ initialData, pageTitle }: { initialData: User
 
             {/* Basic Information */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold">Basic Information</h3>
+              <h3 className="text-lg font-semibold">{t("form.basic-info")}</h3>
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <FormField
                   control={form.control}
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Full Name</FormLabel>
+                      <FormLabel>{t("form.full-name")}</FormLabel>
                       <FormControl>
-                        <Input placeholder="Enter full name" {...field} disabled={loading} />
+                        <Input placeholder={t("form.full-name-placeholder")} {...field} disabled={loading} />
                       </FormControl>
                       <FormMessage />
-                      {isEditing && (
-                        <p className="text-muted-foreground text-sm">Name can be changed after account creation.</p>
-                      )}
+                      {isEditing && <p className="text-muted-foreground text-sm">{t("form.name-hint")}</p>}
                     </FormItem>
                   )}
                 />
@@ -152,19 +148,17 @@ export default function UserForm({ initialData, pageTitle }: { initialData: User
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Email Address</FormLabel>
+                      <FormLabel>{t("form.email")}</FormLabel>
                       <FormControl>
                         <Input
                           type="email"
-                          placeholder="Enter email address"
+                          placeholder={t("form.email-placeholder")}
                           {...field}
                           disabled={loading || isEditing}
                         />
                       </FormControl>
                       <FormMessage />
-                      {isEditing && (
-                        <p className="text-muted-foreground text-sm">Email cannot be changed after account creation.</p>
-                      )}
+                      {isEditing && <p className="text-muted-foreground text-sm">{t("form.email-hint")}</p>}
                     </FormItem>
                   )}
                 />
@@ -173,17 +167,17 @@ export default function UserForm({ initialData, pageTitle }: { initialData: User
                   name="role"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>User Role</FormLabel>
+                      <FormLabel>{t("form.role")}</FormLabel>
                       <Select onValueChange={field.onChange} value={field.value} disabled={loading}>
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select role" />
+                            <SelectValue placeholder={t("form.role-placeholder")} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value={UserRole.USER as string}>USER</SelectItem>
-                          <SelectItem value={UserRole.ADMIN as string}>ADMIN</SelectItem>
-                          <SelectItem value={UserRole.SUPERADMIN as string}>SUPER ADMIN</SelectItem>
+                          <SelectItem value={UserRole.USER as string}>{t("form.role-user")}</SelectItem>
+                          <SelectItem value={UserRole.ADMIN as string}>{t("form.role-admin")}</SelectItem>
+                          <SelectItem value={UserRole.SUPERADMIN as string}>{t("form.role-superadmin")}</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -195,7 +189,7 @@ export default function UserForm({ initialData, pageTitle }: { initialData: User
 
             {/* Ban Settings */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold">Ban Settings</h3>
+              <h3 className="text-lg font-semibold">{t("form.ban-settings")}</h3>
               <div className="space-y-4 rounded-lg border p-4">
                 <FormField
                   control={form.control}
@@ -203,8 +197,8 @@ export default function UserForm({ initialData, pageTitle }: { initialData: User
                   render={({ field }) => (
                     <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                       <div className="space-y-0.5">
-                        <FormLabel className="text-base">Banned Status</FormLabel>
-                        <p className="text-muted-foreground text-sm">Ban this user from accessing the system</p>
+                        <FormLabel className="text-base">{t("form.banned-status")}</FormLabel>
+                        <p className="text-muted-foreground text-sm">{t("form.banned-desc")}</p>
                       </div>
                       <FormControl>
                         <Switch checked={!!field.value} onCheckedChange={field.onChange} disabled={loading} />
@@ -220,7 +214,7 @@ export default function UserForm({ initialData, pageTitle }: { initialData: User
                       name="ban_expires"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Ban Expires</FormLabel>
+                          <FormLabel>{t("form.ban-expires")}</FormLabel>
                           <FormControl>
                             <Calendar29
                               value={
@@ -252,9 +246,9 @@ export default function UserForm({ initialData, pageTitle }: { initialData: User
                       name="ban_reason"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Ban Reason</FormLabel>
+                          <FormLabel>{t("form.ban-reason")}</FormLabel>
                           <FormControl>
-                            <Textarea placeholder="Enter reason for ban" {...field} disabled={loading} />
+                            <Textarea placeholder={t("form.ban-reason-placeholder")} {...field} disabled={loading} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -273,10 +267,10 @@ export default function UserForm({ initialData, pageTitle }: { initialData: User
       </CardContent>
       <CardFooter className="flex justify-between">
         <Button type="button" variant="outline" onClick={() => router.back()} disabled={loading}>
-          Cancel
+          {t("form.cancel")}
         </Button>
         <Button type="submit" onClick={form.handleSubmit(onSubmit)} disabled={loading}>
-          {loading ? "Saving..." : isEditing ? "Update User" : "Create User"}
+          {loading ? t("form.saving") : isEditing ? t("form.update") : t("form.create")}
         </Button>
       </CardFooter>
     </Card>

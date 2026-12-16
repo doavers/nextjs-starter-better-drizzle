@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { getOrganizationByIdAction } from "@/actions/common/organization-action";
 import { OrganizationType } from "@/types/common/organization-type";
@@ -11,8 +12,9 @@ type TOrganizationViewPageProps = {
 };
 
 export default async function OrganizationViewPage({ traceId, organizationId }: TOrganizationViewPageProps) {
+  const t = await getTranslations("dashboard.organization");
   let organization = null;
-  let pageTitle = "Create New Organization";
+  let pageTitle = t("view.create-title");
 
   if (organizationId !== "new") {
     const apiRes = await getOrganizationByIdAction(traceId, organizationId);
@@ -20,7 +22,7 @@ export default async function OrganizationViewPage({ traceId, organizationId }: 
     if (!organization) {
       notFound();
     }
-    pageTitle = `Edit Organization`;
+    pageTitle = t("view.edit-title");
   }
 
   return <OrganizationForm initialData={organization} pageTitle={pageTitle} />;

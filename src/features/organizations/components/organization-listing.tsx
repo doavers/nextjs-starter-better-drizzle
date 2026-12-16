@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { getTranslations } from "next-intl/server";
 
 import { getOrganizationsAction, getUserOrganizationsAction } from "@/actions/common/organization-action";
 import { auth } from "@/lib/auth";
@@ -7,9 +8,9 @@ import { APIPagingResponse } from "@/types/api/api-response";
 import { OrganizationType } from "@/types/common/organization-type";
 
 import { OrganizationTable } from "./organization-tables";
-import { columns } from "./organization-tables/columns";
 
 export default async function OrganizationListingPage({ traceId }: { traceId: string }) {
+  const t = await getTranslations("dashboard.organization");
   // Showcasing the use of search params cache in nested RSCs
   const page = searchParamsCache.get("page");
   const pageLimit = searchParamsCache.get("perPage");
@@ -48,8 +49,8 @@ export default async function OrganizationListingPage({ traceId }: { traceId: st
       return (
         <div className="flex flex-col items-center justify-center py-12">
           <div className="text-center">
-            <h3 className="text-muted-foreground mt-2 text-sm font-semibold">No organizations found</h3>
-            <p className="text-muted-foreground mt-1 text-sm">Get started by creating a new organization.</p>
+            <h3 className="text-muted-foreground mt-2 text-sm font-semibold">{t("listing.no-org")}</h3>
+            <p className="text-muted-foreground mt-1 text-sm">{t("listing.no-org-desc")}</p>
           </div>
         </div>
       );
@@ -60,23 +61,21 @@ export default async function OrganizationListingPage({ traceId }: { traceId: st
       return (
         <div className="flex flex-col items-center justify-center py-12">
           <div className="text-center">
-            <h3 className="text-muted-foreground mt-2 text-sm font-semibold">No organizations match your filters</h3>
-            <p className="text-muted-foreground mt-1 text-sm">Try adjusting your search criteria or filters.</p>
+            <h3 className="text-muted-foreground mt-2 text-sm font-semibold">{t("listing.no-match")}</h3>
+            <p className="text-muted-foreground mt-1 text-sm">{t("listing.no-match-desc")}</p>
           </div>
         </div>
       );
     }
 
-    return <OrganizationTable data={organizations} totalItems={totalOrganizations} columns={columns} />;
+    return <OrganizationTable data={organizations} totalItems={totalOrganizations} />;
   } catch (error) {
     console.error("Error loading organizations:", error);
     return (
       <div className="flex flex-col items-center justify-center py-12">
         <div className="text-center">
-          <h3 className="mt-2 text-sm font-semibold text-red-600">Error loading organizations</h3>
-          <p className="text-muted-foreground mt-1 text-sm">
-            There was a problem loading the organizations. Please try again later.
-          </p>
+          <h3 className="mt-2 text-sm font-semibold text-red-600">{t("listing.error-load")}</h3>
+          <p className="text-muted-foreground mt-1 text-sm">{t("listing.error-load-desc")}</p>
         </div>
       </div>
     );

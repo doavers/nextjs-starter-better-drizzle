@@ -1,6 +1,7 @@
 "use client";
 
 import { Building2, Users, Crown } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useOrganizationContext } from "@/hooks/use-organization-context";
 
 export function DashboardHeader() {
+  const t = useTranslations("dashboard.organization");
   const { currentOrganization, isLoading } = useOrganizationContext();
 
   if (isLoading) {
@@ -34,7 +36,7 @@ export function DashboardHeader() {
             <Building2 className="size-5" />
             Dashboard
           </CardTitle>
-          <CardDescription>No organization selected. Please create or join an organization.</CardDescription>
+          <CardDescription>{t("dashboard-header.no-org")}</CardDescription>
         </CardHeader>
       </Card>
     );
@@ -70,7 +72,7 @@ export function DashboardHeader() {
             <CardDescription className="flex items-center gap-3">
               <div className="flex items-center gap-1">
                 {getRoleIcon(currentOrganization.role)}
-                <span className="capitalize">{currentOrganization.role || "Member"}</span>
+                <span className="capitalize">{currentOrganization.role || t("dashboard-header.member")}</span>
               </div>
               {currentOrganization.memberCount !== undefined && (
                 <span>• {currentOrganization.memberCount} members</span>
@@ -79,7 +81,7 @@ export function DashboardHeader() {
           </div>
           <div className="flex items-center gap-3">
             <Badge variant={getRoleBadgeVariant(currentOrganization.role)} className="capitalize">
-              {currentOrganization.role || "Member"}
+              {currentOrganization.role || t("dashboard-header.member")}
             </Badge>
           </div>
         </div>

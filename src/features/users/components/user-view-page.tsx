@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { getUserByIdAction } from "@/actions/common/user-action";
 import UserType from "@/types/common/user-type";
@@ -11,8 +12,9 @@ type TUserViewPageProps = {
 };
 
 export default async function UserViewPage({ traceId, userId }: TUserViewPageProps) {
+  const t = await getTranslations("dashboard.users");
   let user = null;
-  let pageTitle = "Create New User";
+  let pageTitle = t("form.add-title");
 
   if (userId !== "new") {
     const apiRes = await getUserByIdAction(traceId, userId);
@@ -20,7 +22,7 @@ export default async function UserViewPage({ traceId, userId }: TUserViewPagePro
     if (!user) {
       notFound();
     }
-    pageTitle = `Edit User`;
+    pageTitle = t("form.edit-title");
   }
 
   return <UserForm initialData={user} pageTitle={pageTitle} />;

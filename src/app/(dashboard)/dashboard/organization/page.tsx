@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { SearchParams } from "nuqs/server";
 import { Suspense } from "react";
 import { v4 as uuidv4 } from "uuid";
@@ -11,17 +12,17 @@ import { OrganizationHeader } from "@/features/organizations/components/organiza
 import OrganizationListingPage from "@/features/organizations/components/organization-listing";
 import { searchParamsCache } from "@/lib/searchparams";
 
-export const metadata: Metadata = {
-  title: "Dashboard: Organizations",
-  description:
-    "View and manage organizations (Admins can manage all organizations, Users can view their member organizations)",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("dashboard.organization");
+  return { title: t("meta-title"), description: t("meta-desc") };
+}
 
 type pageProps = {
   searchParams: Promise<SearchParams>;
 };
 
 export default async function Page(props: pageProps) {
+  const t = await getTranslations("dashboard.organization");
   const traceId = uuidv4();
   const searchParams = await props.searchParams;
   // Allow nested RSCs to access the search params (in a type-safe way)
@@ -38,8 +39,8 @@ export default async function Page(props: pageProps) {
         {/* Main Content */}
         <Card className="flex-1">
           <CardHeader className="px-6 py-4">
-            <CardTitle className="text-lg font-semibold">Organizations</CardTitle>
-            <CardDescription>View your organizations. Admins can manage all organizations.</CardDescription>
+            <CardTitle className="text-lg font-semibold">{t("card-title")}</CardTitle>
+            <CardDescription>{t("card-desc")}</CardDescription>
           </CardHeader>
           <Separator />
           <CardContent className="p-0">
