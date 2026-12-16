@@ -8,13 +8,14 @@ import { Heading } from "@/components/common/heading";
 import PageContainer from "@/components/dashboard/layout/page-container";
 import { ActiveSessionsCard } from "@/components/dashboard/settings/active-sessions-card";
 import { ChangePasswordForm } from "@/components/dashboard/settings/change-password-form";
+import { HashTabs } from "@/components/dashboard/settings/hash-tabs";
 import { PreferencesForm } from "@/components/dashboard/settings/preferences-form";
 import { ProfileForm } from "@/components/dashboard/settings/profile-form";
 import { SecurityAlertsToggle } from "@/components/dashboard/settings/security-alerts-toggle";
 import { TwoFactorSettings } from "@/components/dashboard/settings/two-factor-settings";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LDAP_DOMAIN, LDAP_ENABLED } from "@/config/ldap-config";
 import { MFA_ENABLED } from "@/config/mfa-config";
 import { db } from "@/db/drizzle";
@@ -26,6 +27,8 @@ export const metadata: Metadata = {
   title: "Dashboard: Settings",
   description: "Manage your account settings, preferences, and organization configuration",
 };
+
+const SETTINGS_TABS = ["profile", "security", "notifications", "organization", "preferences"];
 
 export default async function SettingsPage() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -59,7 +62,7 @@ export default async function SettingsPage() {
 
         {/* Main Content */}
         <div className="flex-1">
-          <Tabs defaultValue="profile" className="mx-auto w-full max-w-6xl">
+          <HashTabs defaultTab="profile" tabs={SETTINGS_TABS} className="mx-auto w-full max-w-6xl">
             <TabsList className="grid h-auto w-full grid-cols-2 gap-1 p-1 md:grid-cols-3 lg:grid-cols-5">
               <TabsTrigger value="profile" className="flex h-auto flex-col items-center gap-1 py-3">
                 <User className="h-4 w-4" />
@@ -213,7 +216,7 @@ export default async function SettingsPage() {
                 </Card>
               </div>
             </TabsContent>
-          </Tabs>
+          </HashTabs>
         </div>
       </div>
     </PageContainer>
