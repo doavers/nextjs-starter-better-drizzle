@@ -1,6 +1,7 @@
 "use client";
 
 import { BadgeCheck, Bell, CreditCard, LogOut } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -78,9 +79,11 @@ export function AccountSwitcher({
             <CreditCard />
             Billing
           </DropdownMenuItem>
-          <DropdownMenuItem>
-            <Bell />
-            Notifications
+          <DropdownMenuItem asChild>
+            <Link href="/dashboard/notifications">
+              <Bell />
+              Notifications
+            </Link>
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
