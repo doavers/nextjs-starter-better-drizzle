@@ -18,7 +18,8 @@ const parseDate = (value: string, endOfDay = false) => {
 };
 
 export const getAuditLogs = async (filters: AuditLogFilters) => {
-  const page = Math.max(1, filters.page ?? 1);
+  const rawPage = filters.page ?? 1;
+  const page = Number.isInteger(rawPage) && rawPage > 0 ? Math.min(rawPage, 1_000_000) : 1;
   const size = 50;
   const conditions: SQL[] = [];
 
