@@ -4,6 +4,7 @@ import { v4 as uuidv4 } from "uuid";
 
 import { db } from "@/db/drizzle";
 import { invitations, users, members, organizations } from "@/db/schema";
+import { auditApiAction } from "@/lib/audit-api";
 import { auth } from "@/lib/auth";
 import { sendOrganizationInvitationEmail } from "@/lib/mail";
 
@@ -86,6 +87,16 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       expiresAt,
       createdAt: new Date(),
       inviterId: session.user.id,
+    });
+
+    await auditApiAction({
+      jwtData: session.user,
+      request,
+      eventType: "invitation.create",
+      category: "invitation",
+      action: "create",
+      target: { type: "invitation", id: invitationId, label: email },
+      changes: { after: { email, role } },
     });
 
     // Get organization details for email

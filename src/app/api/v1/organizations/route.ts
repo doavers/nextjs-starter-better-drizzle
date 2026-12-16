@@ -5,6 +5,7 @@ import { v4 as uuidv4 } from "uuid";
 import { UserRole } from "@/config/role-config";
 import { db } from "@/db/drizzle";
 import { members, organizations } from "@/db/schema";
+import { auditApiAction } from "@/lib/audit-api";
 import { auth } from "@/lib/auth";
 import { getAuthenticatedUser } from "@/lib/server-auth";
 import { APIResponse } from "@/types/api/api-response";
@@ -159,6 +160,16 @@ export async function POST(request: NextRequest) {
     };
 
     await db.insert(organizations).values(newOrganization);
+
+    await auditApiAction({
+      jwtData: authData.user,
+      request,
+      eventType: "organization.create",
+      category: "organization",
+      action: "create",
+      target: { type: "organization", id: newOrganization.id, label: newOrganization.name },
+      changes: { after: { name: newOrganization.name, slug: newOrganization.slug } },
+    });
 
     // Add the creator as an owner member
     const memberId = uuidv4();

@@ -5,6 +5,8 @@ import { v4 as uuidv4 } from "uuid";
 import { UserRole } from "@/config/role-config";
 import { db } from "@/db/drizzle";
 import { members, organizations } from "@/db/schema";
+import { auditApiAction } from "@/lib/audit-api";
+import { diffFields } from "@/lib/audit-utils";
 import { auth } from "@/lib/auth";
 import { getAuthenticatedUser } from "@/lib/server-auth";
 import { APIResponse } from "@/types/api/api-response";
@@ -233,6 +235,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       );
     }
 
+    const beforeOrganization = existingOrg[0];
+
     // Update organization
     await db
       .update(organizations)
@@ -243,6 +247,31 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
         metadata: metadata || null,
       })
       .where(eq(organizations.id, organizationId));
+
+    await auditApiAction({
+      jwtData: authData.user,
+      request,
+      eventType: "organization.update",
+      category: "organization",
+      action: "update",
+      target: {
+        type: "organization",
+        id: organizationId,
+        label: body.name ?? beforeOrganization?.name ?? organizationId,
+      },
+      changes: diffFields(
+        {
+          name: beforeOrganization?.name ?? null,
+          slug: beforeOrganization?.slug ?? null,
+          logo: beforeOrganization?.logo ?? null,
+        },
+        {
+          name: body.name ?? beforeOrganization?.name ?? null,
+          slug: body.slug ?? beforeOrganization?.slug ?? null,
+          logo: body.logo ?? beforeOrganization?.logo ?? null,
+        },
+      ),
+    });
 
     // Get updated organization data
     const updatedOrg = await db
@@ -342,8 +371,20 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
       );
     }
 
+    const beforeOrganization = existingOrg[0];
+
     // Delete organization (cascade delete will handle members due to foreign key constraints)
     await db.delete(organizations).where(eq(organizations.id, organizationId));
+
+    await auditApiAction({
+      jwtData: authData.user,
+      request,
+      eventType: "organization.delete",
+      category: "organization",
+      action: "delete",
+      target: { type: "organization", id: organizationId, label: beforeOrganization?.name ?? organizationId },
+      changes: { before: { name: beforeOrganization?.name ?? null, slug: beforeOrganization?.slug ?? null } },
+    });
 
     const responseTime = Date.now() - startTime;
     return NextResponse.json({
