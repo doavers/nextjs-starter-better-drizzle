@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { db } from "@/db/drizzle";
 import { invitations, members, users, organizations } from "@/db/schema";
+import { auditApiAction } from "@/lib/audit-api";
 import { auth } from "@/lib/auth";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ invitationId: string }> }) {
@@ -161,6 +162,16 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
 
     // Update invitation status to cancelled
     await db.update(invitations).set({ status: "cancelled" }).where(eq(invitations.id, invitationId));
+
+    await auditApiAction({
+      jwtData: session.user,
+      request,
+      eventType: "invitation.cancel",
+      category: "invitation",
+      action: "cancel",
+      target: { type: "invitation", id: invitationId, label: invitation.email ?? invitationId },
+      changes: { status: { from: invitation.status ?? "pending", to: "cancelled" } },
+    });
 
     return NextResponse.json({
       code: "00",

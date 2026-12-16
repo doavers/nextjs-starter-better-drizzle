@@ -5,6 +5,8 @@ import { v4 as uuidv4 } from "uuid";
 import { UserRole } from "@/config/role-config";
 import { rejectApiResponse } from "@/lib/api/reject-response";
 import { accessRoleValidation } from "@/lib/api/role-validation";
+import { auditApiAction } from "@/lib/audit-api";
+import { diffFields } from "@/lib/audit-utils";
 import { validateToken } from "@/lib/jwt";
 import logger from "@/lib/logger";
 import { deleteUserById, getUserByEmail, getUserById, signUp, updateUserById } from "@/server/users";
@@ -102,6 +104,17 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         customMessage: result.message,
       });
     }
+
+    const createdUser = (result.data as { user?: { id?: string; email?: string; name?: string } } | null)?.user;
+    await auditApiAction({
+      jwtData,
+      request,
+      eventType: "user.create",
+      category: "user",
+      action: "create",
+      target: { type: "user", id: createdUser?.id ?? id, label: createdUser?.email ?? email },
+      changes: { after: { email, name: username, role: "user" } },
+    });
 
     const responseHttp = 201;
     const responseTime = Date.now() - startTime;
@@ -317,7 +330,33 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     }
 
     // Update user in DB
+    const beforeUser = await getUserById(id);
     const updatedUser = await updateUserById(id, updateData);
+
+    await auditApiAction({
+      jwtData,
+      request,
+      eventType: "user.update",
+      category: "user",
+      action: "update",
+      target: { type: "user", id, label: updatedUser?.email ?? beforeUser?.email ?? id },
+      changes: diffFields(
+        {
+          name: beforeUser?.name ?? null,
+          email: beforeUser?.email ?? null,
+          role: beforeUser?.role ?? null,
+          banned: beforeUser?.banned ?? null,
+          banExpires: beforeUser?.banExpires ?? null,
+        },
+        {
+          name: updatedUser?.name ?? null,
+          email: updatedUser?.email ?? null,
+          role: updatedUser?.role ?? null,
+          banned: updatedUser?.banned ?? null,
+          banExpires: updatedUser?.banExpires ?? null,
+        },
+      ),
+    });
 
     const responseHttp = 200;
     const responseTime = Date.now() - startTime;
@@ -428,8 +467,34 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     }
 
     // Update user in DB with full replacement of details
+    const beforeUser = await getUserById(id);
     const updateData = { email, password, username, role, banned, banExpires };
     const updatedUser = await updateUserById(id, updateData);
+
+    await auditApiAction({
+      jwtData,
+      request,
+      eventType: "user.update",
+      category: "user",
+      action: "update",
+      target: { type: "user", id, label: updatedUser?.email ?? beforeUser?.email ?? id },
+      changes: diffFields(
+        {
+          name: beforeUser?.name ?? null,
+          email: beforeUser?.email ?? null,
+          role: beforeUser?.role ?? null,
+          banned: beforeUser?.banned ?? null,
+          banExpires: beforeUser?.banExpires ?? null,
+        },
+        {
+          name: username ?? null,
+          email: email ?? null,
+          role: role ?? null,
+          banned: banned ?? null,
+          banExpires: banExpires ?? null,
+        },
+      ),
+    });
 
     const responseHttp = 200;
     const responseTime = Date.now() - startTime;
@@ -525,7 +590,20 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
     }
     // END ACCESS AND ROLE VALIDATION
 
+    const beforeUser = await getUserById(id);
     const user = await deleteUserById(id);
+
+    await auditApiAction({
+      jwtData,
+      request,
+      eventType: "user.delete",
+      category: "user",
+      action: "delete",
+      target: { type: "user", id, label: beforeUser?.email ?? id },
+      changes: {
+        before: { email: beforeUser?.email ?? null, name: beforeUser?.name ?? null, role: beforeUser?.role ?? null },
+      },
+    });
 
     const responseHttp = 200;
     const responseTime = Date.now() - startTime;

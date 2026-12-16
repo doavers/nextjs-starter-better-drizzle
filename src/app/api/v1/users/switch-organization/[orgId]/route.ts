@@ -4,6 +4,7 @@ import { v4 as uuidv4 } from "uuid";
 
 import { db } from "@/db/drizzle";
 import { members, organizations } from "@/db/schema";
+import { auditApiAction } from "@/lib/audit-api";
 import { getAuthenticatedUser } from "@/lib/server-auth";
 import { APIResponse } from "@/types/api/api-response";
 
@@ -47,6 +48,16 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     // Update the Better Auth session with the new active organization
     // This would typically be handled by Better Auth's organization plugin
     // For now, we'll return the organization info and let the client handle the session update
+
+    await auditApiAction({
+      jwtData: authData.user,
+      request,
+      eventType: "user.switch_organization",
+      category: "user",
+      action: "switch_organization",
+      target: { type: "organization", id: orgId },
+      metadata: { organizationId: orgId },
+    });
 
     const responseTime = Date.now() - startTime;
     return NextResponse.json({

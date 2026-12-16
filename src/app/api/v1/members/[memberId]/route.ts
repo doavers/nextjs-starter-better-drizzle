@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { db } from "@/db/drizzle";
 import { members } from "@/db/schema";
+import { auditApiAction } from "@/lib/audit-api";
 import { auth } from "@/lib/auth";
 
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ memberId: string }> }) {
@@ -52,6 +53,16 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
 
     // Delete the member
     await db.delete(members).where(eq(members.id, memberId));
+
+    await auditApiAction({
+      jwtData: session.user,
+      request,
+      eventType: "member.remove",
+      category: "member",
+      action: "delete",
+      target: { type: "member", id: memberId, label: memberToRemove.userId ?? memberId },
+      metadata: { organizationId: memberToRemove.organizationId ?? null, userId: memberToRemove.userId ?? null },
+    });
 
     return NextResponse.json({
       code: "00",

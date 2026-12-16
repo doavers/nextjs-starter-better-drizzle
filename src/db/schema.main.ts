@@ -21,6 +21,7 @@ export const users = pgTable("users", {
   lastName: text("last_name"),
   isOnboarded: boolean("is_onboarded").default(false),
   twoFactorEnabled: boolean("two_factor_enabled").default(false).notNull(),
+  securityAlertsEnabled: boolean("security_alerts_enabled").default(true).notNull(),
 });
 
 export const sessions = pgTable("sessions", {

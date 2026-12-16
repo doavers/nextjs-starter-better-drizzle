@@ -3,8 +3,10 @@ import { NextRequest } from "next/server";
 import { v4 as uuidv4 } from "uuid";
 
 import { rejectApiResponse } from "@/lib/api/reject-response";
+import { recordAudit } from "@/lib/audit";
 import { auth } from "@/lib/auth";
 import logger from "@/lib/logger";
+import { getRequestContext } from "@/lib/request-ip";
 import { NewPasswordApiSchema } from "@/schemas/auth";
 import { APIResponse } from "@/types/api/api-response";
 
@@ -62,6 +64,13 @@ export async function POST(request: NextRequest) {
         customMessage: "Token not found",
       });
     }
+
+    await recordAudit({
+      eventType: "auth.password_reset_completed",
+      category: "auth",
+      action: "password_reset_completed",
+      context: getRequestContext(request.headers),
+    });
 
     const responseHttp = 200;
     const responseTime = Date.now() - startTime;
