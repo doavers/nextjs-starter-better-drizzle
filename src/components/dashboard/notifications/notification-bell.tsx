@@ -86,7 +86,7 @@ export function NotificationBell() {
           latest.map((item) => (
             <DropdownMenuItem key={item.id} asChild className="items-start">
               <Link
-                href="/dashboard/notifications"
+                href={`/dashboard/notifications?notification=${item.id}`}
                 onClick={() => handleItemClick(item.id)}
                 className="flex flex-col gap-0.5"
               >

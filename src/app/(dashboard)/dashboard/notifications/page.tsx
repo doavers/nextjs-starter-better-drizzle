@@ -11,7 +11,13 @@ export const metadata: Metadata = {
   description: "Security and account notifications",
 };
 
-export default async function NotificationsPage() {
+export default async function NotificationsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const notificationId = typeof params.notification === "string" ? params.notification : undefined;
   const items = (await getNotificationsAction(50)) as NotificationItem[];
   return (
     <PageContainer scrollable={false}>
@@ -21,7 +27,7 @@ export default async function NotificationsPage() {
           description="Security and account notifications"
           icon={<Bell className="h-6 w-6" />}
         />
-        <NotificationsList items={items} />
+        <NotificationsList items={items} initialNotificationId={notificationId} />
       </div>
     </PageContainer>
   );
