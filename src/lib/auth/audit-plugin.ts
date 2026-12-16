@@ -54,6 +54,7 @@ export const auditPlugin = (): BetterAuthPlugin => ({
           return path in LOGIN_PATHS || path.startsWith("/callback/");
         },
         handler: createAuthMiddleware(async (ctx) => {
+          if (ctx.context.returned instanceof Error) return;
           const newSession = ctx.context.newSession;
           if (!newSession?.session || !newSession.user) return;
 
@@ -90,6 +91,7 @@ export const auditPlugin = (): BetterAuthPlugin => ({
           return path in SECURITY_EVENTS;
         },
         handler: createAuthMiddleware(async (ctx) => {
+          if (ctx.context.returned instanceof Error) return;
           const path = ctx.path ?? "";
           const event = SECURITY_EVENTS[path];
           if (!event) return;
