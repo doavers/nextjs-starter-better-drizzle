@@ -5,6 +5,7 @@ import { auditLogs } from "@/db/schema";
 
 export type AuditLogFilters = {
   page?: number;
+  size?: number;
   category?: string;
   action?: string;
   search?: string;
@@ -17,16 +18,19 @@ const parseDate = (value: string, endOfDay = false) => {
   return Number.isNaN(date.getTime()) ? undefined : date;
 };
 
+const escapeLike = (value: string) => value.replace(/[\\%_]/g, (char) => `\\${char}`);
+
 export const getAuditLogs = async (filters: AuditLogFilters) => {
   const rawPage = filters.page ?? 1;
   const page = Number.isInteger(rawPage) && rawPage > 0 ? Math.min(rawPage, 1_000_000) : 1;
-  const size = 50;
+  const rawSize = filters.size ?? 10;
+  const size = Number.isInteger(rawSize) && rawSize > 0 ? Math.min(rawSize, 100) : 10;
   const conditions: SQL[] = [];
 
   if (filters.category) conditions.push(eq(auditLogs.category, filters.category));
   if (filters.action) conditions.push(eq(auditLogs.action, filters.action));
   if (filters.search) {
-    const pattern = `%${filters.search}%`;
+    const pattern = `%${escapeLike(filters.search)}%`;
     conditions.push(
       or(
         ilike(auditLogs.actorEmail, pattern),
