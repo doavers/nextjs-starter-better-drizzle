@@ -1,7 +1,9 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
+import { toast } from "sonner";
 
 import { markAllNotificationsReadAction, markNotificationReadAction } from "@/actions/common/notification-action";
 import { Button } from "@/components/ui/button";
@@ -18,20 +20,31 @@ export type NotificationItem = {
 
 export function NotificationsList({ items }: { items: NotificationItem[] }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [pending, startTransition] = useTransition();
   const unread = items.filter((item) => !item.readAt).length;
 
   const handleRead = (id: string) => {
     startTransition(async () => {
-      await markNotificationReadAction(id);
-      router.refresh();
+      try {
+        await markNotificationReadAction(id);
+        await queryClient.invalidateQueries({ queryKey: ["notifications"] });
+        router.refresh();
+      } catch {
+        toast.error("Failed to mark notification as read.");
+      }
     });
   };
 
   const handleReadAll = () => {
     startTransition(async () => {
-      await markAllNotificationsReadAction();
-      router.refresh();
+      try {
+        await markAllNotificationsReadAction();
+        await queryClient.invalidateQueries({ queryKey: ["notifications"] });
+        router.refresh();
+      } catch {
+        toast.error("Failed to mark notifications as read.");
+      }
     });
   };
 

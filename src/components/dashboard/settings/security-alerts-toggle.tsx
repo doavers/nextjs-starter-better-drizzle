@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { toast } from "sonner";
 
 import { updateSecurityAlertsPreferenceAction } from "@/actions/common/settings-action";
 
@@ -18,7 +19,12 @@ export function SecurityAlertsToggle({ enabled }: { enabled: boolean }) {
         const next = event.target.checked;
         setChecked(next);
         startTransition(async () => {
-          await updateSecurityAlertsPreferenceAction(next);
+          try {
+            await updateSecurityAlertsPreferenceAction(next);
+          } catch {
+            setChecked(!next);
+            toast.error("Failed to update notification preference.");
+          }
         });
       }}
     />
