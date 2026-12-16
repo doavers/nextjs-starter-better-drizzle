@@ -1,6 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { ReactNode } from "react";
 
+import { NotificationBell } from "@/components/dashboard/notifications/notification-bell";
 import { AccountSwitcher } from "@/components/dashboard/sidebar/account-switcher";
 import { AppSidebar } from "@/components/dashboard/sidebar/app-sidebar";
 import { LayoutControls } from "@/components/dashboard/sidebar/layout-controls";
@@ -81,6 +82,7 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
                 <SearchDialog />
               </div>
               <div className="flex items-center gap-2">
+                <NotificationBell />
                 <LayoutControls {...layoutPreferences} />
                 <ThemeSwitcher />
                 <AccountSwitcher users={users} />

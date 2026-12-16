@@ -1,20 +1,31 @@
+import { eq } from "drizzle-orm";
 import { Settings, User, Shield, Bell, Building, Globe } from "lucide-react";
 import { Metadata } from "next";
+import { headers } from "next/headers";
 
 import { Heading } from "@/components/common/heading";
 import PageContainer from "@/components/dashboard/layout/page-container";
+import { SecurityAlertsToggle } from "@/components/dashboard/settings/security-alerts-toggle";
 import { TwoFactorSettings } from "@/components/dashboard/settings/two-factor-settings";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MFA_ENABLED } from "@/config/mfa-config";
+import { db } from "@/db/drizzle";
+import { users } from "@/db/schema";
+import { auth } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "Dashboard: Settings",
   description: "Manage your account settings, preferences, and organization configuration",
 };
 
-export default function SettingsPage() {
+export default async function SettingsPage() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  const currentUser = session?.user.id
+    ? await db.query.users.findFirst({ where: eq(users.id, session.user.id) })
+    : null;
+
   return (
     <PageContainer scrollable={false}>
       <div className="flex flex-1 flex-col space-y-6">
@@ -196,7 +207,7 @@ export default function SettingsPage() {
                         <p className="font-medium">Security Alerts</p>
                         <p className="text-muted-foreground text-sm">Get notified about security-related events</p>
                       </div>
-                      <input type="checkbox" defaultChecked className="h-4 w-4" />
+                      <SecurityAlertsToggle enabled={currentUser?.securityAlertsEnabled ?? true} />
                     </div>
                     <div className="flex items-center justify-between">
                       <div>
