@@ -211,7 +211,7 @@ export function NavMain({ items }: NavMainProps) {
               </SidebarMenuButton>
               <Button
                 size="icon"
-                className="h-9 w-9 shrink-0 group-data-[collapsible=icon]:opacity-0"
+                className="border-border h-9 w-9 shrink-0 border group-data-[collapsible=icon]:opacity-0"
                 variant="outline"
               >
                 <MailIcon />

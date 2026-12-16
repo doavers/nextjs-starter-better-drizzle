@@ -76,7 +76,10 @@ export function AppSidebar({ users, ...props }: AppSidebarProps) {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild className="data-[slot=sidebar-menu-button]:p-1.5!">
+            <SidebarMenuButton
+              asChild
+              className="h-9 group-data-[collapsible=icon]:size-9! data-[slot=sidebar-menu-button]:p-1.5!"
+            >
               <a href={appUrl} className="flex items-center gap-2">
                 <Command />
                 <span className="text-base font-semibold">{appName}</span>
