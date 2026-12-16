@@ -25,131 +25,139 @@ export type AuditLogRow = {
   metadata: Record<string, unknown> | null;
 };
 
-export const CATEGORY_OPTIONS: Option[] = [
-  { label: "Auth", value: "auth" },
-  { label: "User", value: "user" },
-  { label: "Organization", value: "organization" },
-  { label: "Member", value: "member" },
-  { label: "Invitation", value: "invitation" },
-  { label: "Security", value: "security" },
+type Translator = (key: string, values?: Record<string, string | number>) => string;
+
+export const getCategoryOptions = (t: Translator): Option[] =>
+  ["auth", "user", "organization", "member", "invitation", "security"].map((value) => ({
+    value,
+    label: t(`categories.${value}`),
+  }));
+
+const ACTION_KEYS: { value: string; key: string }[] = [
+  { value: "create", key: "create" },
+  { value: "update", key: "update" },
+  { value: "delete", key: "delete" },
+  { value: "switch_organization", key: "switch-organization" },
+  { value: "login", key: "login" },
+  { value: "login_failed", key: "login-failed" },
+  { value: "logout", key: "logout" },
+  { value: "password_reset_requested", key: "reset-requested" },
+  { value: "password_reset_completed", key: "reset-completed" },
+  { value: "password_change", key: "password-change" },
+  { value: "enable", key: "enable" },
+  { value: "disable", key: "disable" },
+  { value: "verify", key: "verify" },
+  { value: "revoke", key: "revoke" },
+  { value: "ban", key: "ban" },
+  { value: "unban", key: "unban" },
+  { value: "impersonate", key: "impersonate" },
+  { value: "accept", key: "accept" },
+  { value: "cancel", key: "cancel" },
+  { value: "remove", key: "remove" },
+  { value: "set_role", key: "set-role" },
 ];
 
-export const ACTION_OPTIONS: Option[] = [
-  { label: "Create", value: "create" },
-  { label: "Update", value: "update" },
-  { label: "Delete", value: "delete" },
-  { label: "Switch organization", value: "switch_organization" },
-  { label: "Login", value: "login" },
-  { label: "Login failed", value: "login_failed" },
-  { label: "Logout", value: "logout" },
-  { label: "Password reset requested", value: "password_reset_requested" },
-  { label: "Password reset completed", value: "password_reset_completed" },
-  { label: "Password change", value: "password_change" },
-  { label: "Enable", value: "enable" },
-  { label: "Disable", value: "disable" },
-  { label: "Verify", value: "verify" },
-  { label: "Revoke", value: "revoke" },
-  { label: "Ban", value: "ban" },
-  { label: "Unban", value: "unban" },
-  { label: "Impersonate", value: "impersonate" },
-  { label: "Accept", value: "accept" },
-  { label: "Cancel", value: "cancel" },
-  { label: "Remove", value: "remove" },
-  { label: "Set role", value: "set_role" },
-];
+export const getActionOptions = (t: Translator): Option[] =>
+  ACTION_KEYS.map(({ value, key }) => ({ value, label: t(`actions.${key}`) }));
 
-const AuditLogDetails = ({ row }: { row: AuditLogRow }) => (
-  <Dialog>
-    <DialogTrigger asChild>
-      <button className="text-primary text-xs underline" type="button" aria-label={`View details for ${row.eventType}`}>
-        View
-      </button>
-    </DialogTrigger>
-    <DialogContent className="max-w-2xl">
-      <DialogHeader>
-        <DialogTitle>{row.eventType}</DialogTitle>
-      </DialogHeader>
-      <pre className="bg-muted max-h-96 overflow-auto rounded p-3 text-xs">
-        {JSON.stringify({ changes: row.changes, metadata: row.metadata }, null, 2)}
-      </pre>
-    </DialogContent>
-  </Dialog>
-);
+export const createAuditLogColumns = (t: Translator): ColumnDef<TDataTableFeatures, AuditLogRow>[] => {
+  const AuditLogDetails = ({ row }: { row: AuditLogRow }) => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <button
+          className="text-primary text-xs underline"
+          type="button"
+          aria-label={t("columns.view-details", { event: row.eventType })}
+        >
+          {t("columns.view")}
+        </button>
+      </DialogTrigger>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{row.eventType}</DialogTitle>
+        </DialogHeader>
+        <pre className="bg-muted max-h-96 overflow-auto rounded p-3 text-xs">
+          {JSON.stringify({ changes: row.changes, metadata: row.metadata }, null, 2)}
+        </pre>
+      </DialogContent>
+    </Dialog>
+  );
 
-export const auditLogColumns: ColumnDef<TDataTableFeatures, AuditLogRow>[] = [
-  {
-    accessorKey: "createdAt",
-    id: "createdAt",
-    header: "TIME",
-    cell: ({ row }) => <span className="whitespace-nowrap">{new Date(row.original.createdAt).toLocaleString()}</span>,
-    enableSorting: false,
-  },
-  {
-    accessorKey: "eventType",
-    id: "eventType",
-    header: "EVENT",
-    cell: ({ row }) => <span className="font-mono text-xs">{row.original.eventType}</span>,
-    meta: {
-      label: "Search",
-      placeholder: "Search actor, target, event",
-      variant: "text",
-      icon: Text,
+  return [
+    {
+      accessorKey: "createdAt",
+      id: "createdAt",
+      header: t("columns.time"),
+      cell: ({ row }) => <span className="whitespace-nowrap">{new Date(row.original.createdAt).toLocaleString()}</span>,
+      enableSorting: false,
     },
-    enableColumnFilter: true,
-  },
-  {
-    accessorKey: "category",
-    id: "category",
-    header: "CATEGORY",
-    cell: ({ row }) => (
-      <Badge variant="secondary" className="capitalize">
-        {row.original.category}
-      </Badge>
-    ),
-    meta: {
-      label: "Category",
-      variant: "select",
-      options: CATEGORY_OPTIONS,
+    {
+      accessorKey: "eventType",
+      id: "eventType",
+      header: t("columns.event"),
+      cell: ({ row }) => <span className="font-mono text-xs">{row.original.eventType}</span>,
+      meta: {
+        label: t("columns.search-label"),
+        placeholder: t("columns.search-placeholder"),
+        variant: "text",
+        icon: Text,
+      },
+      enableColumnFilter: true,
     },
-    enableColumnFilter: true,
-  },
-  {
-    accessorKey: "action",
-    id: "action",
-    header: "ACTION",
-    cell: ({ row }) => <span className="text-sm">{row.original.action}</span>,
-    meta: {
-      label: "Action",
-      variant: "select",
-      options: ACTION_OPTIONS,
+    {
+      accessorKey: "category",
+      id: "category",
+      header: t("columns.category"),
+      cell: ({ row }) => (
+        <Badge variant="secondary" className="capitalize">
+          {row.original.category}
+        </Badge>
+      ),
+      meta: {
+        label: t("columns.category-label"),
+        variant: "select",
+        options: getCategoryOptions(t),
+      },
+      enableColumnFilter: true,
     },
-    enableColumnFilter: true,
-  },
-  {
-    id: "actor",
-    accessorFn: (row) => row.actorEmail ?? row.actorId ?? "-",
-    header: "ACTOR",
-    cell: ({ row }) => <span className="text-sm">{row.original.actorEmail ?? row.original.actorId ?? "-"}</span>,
-    enableSorting: false,
-  },
-  {
-    id: "target",
-    accessorFn: (row) => row.targetLabel ?? row.targetId ?? "-",
-    header: "TARGET",
-    cell: ({ row }) => <span className="text-sm">{row.original.targetLabel ?? row.original.targetId ?? "-"}</span>,
-    enableSorting: false,
-  },
-  {
-    accessorKey: "ipAddress",
-    id: "ipAddress",
-    header: "IP",
-    cell: ({ row }) => <span className="font-mono text-xs">{row.original.ipAddress ?? "-"}</span>,
-    enableSorting: false,
-  },
-  {
-    id: "details",
-    header: "DETAILS",
-    cell: ({ row }) => <AuditLogDetails row={row.original} />,
-    enableSorting: false,
-  },
-];
+    {
+      accessorKey: "action",
+      id: "action",
+      header: t("columns.action"),
+      cell: ({ row }) => <span className="text-sm">{row.original.action}</span>,
+      meta: {
+        label: t("columns.action-label"),
+        variant: "select",
+        options: getActionOptions(t),
+      },
+      enableColumnFilter: true,
+    },
+    {
+      id: "actor",
+      accessorFn: (row) => row.actorEmail ?? row.actorId ?? "-",
+      header: t("columns.actor"),
+      cell: ({ row }) => <span className="text-sm">{row.original.actorEmail ?? row.original.actorId ?? "-"}</span>,
+      enableSorting: false,
+    },
+    {
+      id: "target",
+      accessorFn: (row) => row.targetLabel ?? row.targetId ?? "-",
+      header: t("columns.target"),
+      cell: ({ row }) => <span className="text-sm">{row.original.targetLabel ?? row.original.targetId ?? "-"}</span>,
+      enableSorting: false,
+    },
+    {
+      accessorKey: "ipAddress",
+      id: "ipAddress",
+      header: t("columns.ip"),
+      cell: ({ row }) => <span className="font-mono text-xs">{row.original.ipAddress ?? "-"}</span>,
+      enableSorting: false,
+    },
+    {
+      id: "details",
+      header: t("columns.details"),
+      cell: ({ row }) => <AuditLogDetails row={row.original} />,
+      enableSorting: false,
+    },
+  ];
+};

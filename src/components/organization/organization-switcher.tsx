@@ -1,6 +1,7 @@
 "use client";
 
 import { Building2, ChevronDown, Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -13,6 +14,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { useOrganizationContext } from "@/hooks/use-organization-context";
 
 export function OrganizationSwitcher() {
+  const t = useTranslations("dashboard.nav");
   const { currentOrganization, organizations, switchOrganization, isLoading } = useOrganizationContext();
   const { state } = useSidebar(); // Get sidebar state: "expanded" or "collapsed"
   const [open, setOpen] = useState(false);
@@ -32,7 +34,7 @@ export function OrganizationSwitcher() {
     return (
       <div className="text-muted-foreground flex items-center gap-2 text-sm">
         <Building2 className="size-4" />
-        {!isCollapsed && <span>No organization</span>}
+        {!isCollapsed && <span>{t("no-organization")}</span>}
       </div>
     );
   }
@@ -43,7 +45,7 @@ export function OrganizationSwitcher() {
       size="sm"
       role="combobox"
       aria-expanded={open}
-      aria-label="Select an organization"
+      aria-label={t("select-organization")}
       data-sidebar="organization-switcher"
       className={`bg-background hover:bg-muted w-full justify-between ${isCollapsed ? "h-8 w-8 p-1" : ""}`}
     >
@@ -68,7 +70,7 @@ export function OrganizationSwitcher() {
       <TooltipTrigger asChild>{triggerButton}</TooltipTrigger>
       <TooltipContent side="right" className="flex flex-col items-start">
         <p className="font-medium">{currentOrganization.name}</p>
-        <p className="text-muted-foreground text-xs">Click to switch organization</p>
+        <p className="text-muted-foreground text-xs">{t("click-switch")}</p>
       </TooltipContent>
     </Tooltip>
   ) : (
@@ -81,9 +83,9 @@ export function OrganizationSwitcher() {
       <DialogContent className="p-0">
         <Command>
           <CommandList>
-            <CommandInput placeholder="Search organization..." />
-            <CommandEmpty>No organization found.</CommandEmpty>
-            <CommandGroup heading="Organizations">
+            <CommandInput placeholder={t("search-organization")} />
+            <CommandEmpty>{t("no-organization-found")}</CommandEmpty>
+            <CommandGroup heading={t("organizations")}>
               {organizations.map((org) => (
                 <CommandItem
                   key={org.id}
@@ -102,7 +104,9 @@ export function OrganizationSwitcher() {
                   <div className="flex flex-1 flex-col">
                     <span className="font-medium">{org.name}</span>
                     {org.memberCount !== undefined && (
-                      <span className="text-muted-foreground text-xs">{org.memberCount} members</span>
+                      <span className="text-muted-foreground text-xs">
+                        {t("members-count", { count: org.memberCount })}
+                      </span>
                     )}
                   </div>
                   {org.id === currentOrganization.id && <Check className="text-primary ml-auto size-4" />}

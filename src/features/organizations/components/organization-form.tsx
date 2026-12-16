@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { v4 as uuidv4 } from "uuid";
@@ -27,6 +28,7 @@ export default function OrganizationForm({
   initialData: OrganizationType | null;
   pageTitle: string;
 }) {
+  const t = useTranslations("dashboard.organization");
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | undefined>("");
@@ -95,7 +97,7 @@ export default function OrganizationForm({
         setError(result.message || `Failed to ${isEditing ? "update" : "create"} organization.`);
       }
     } catch (error) {
-      setError(`An error occurred: ${error instanceof Error ? error.message : "Unknown error"}`);
+      setError(t("form.error-occurred", { message: error instanceof Error ? error.message : t("form.unknown-error") }));
     } finally {
       setLoading(false);
     }
@@ -119,11 +121,7 @@ export default function OrganizationForm({
     <Card className="mx-auto w-full max-w-2xl">
       <CardHeader>
         <CardTitle className="text-left text-2xl font-bold">{pageTitle}</CardTitle>
-        <CardDescription>
-          {isEditing
-            ? "Update organization information and settings."
-            : "Create a new organization with appropriate configuration."}
-        </CardDescription>
+        <CardDescription>{isEditing ? t("form.edit-desc") : t("form.create-desc")}</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -135,7 +133,7 @@ export default function OrganizationForm({
               render={({ field }) => (
                 <div className="space-y-2">
                   <FormItem className="w-full">
-                    <FormLabel className="text-base font-medium">Organization Logo</FormLabel>
+                    <FormLabel className="text-base font-medium">{t("form.logo")}</FormLabel>
                     <FormControl>
                       <FileUploader
                         value={logoFiles}
@@ -168,17 +166,17 @@ export default function OrganizationForm({
 
             {/* Basic Information */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold">Basic Information</h3>
+              <h3 className="text-lg font-semibold">{t("form.basic-info")}</h3>
               <div className="grid grid-cols-1 gap-6">
                 <FormField
                   control={form.control}
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Organization Name</FormLabel>
+                      <FormLabel>{t("form.name")}</FormLabel>
                       <FormControl>
                         <Input
-                          placeholder="Enter organization name"
+                          placeholder={t("form.name-placeholder")}
                           {...field}
                           disabled={loading}
                           onChange={(e) => {
@@ -196,7 +194,7 @@ export default function OrganizationForm({
                   name="slug"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Slug</FormLabel>
+                      <FormLabel>{t("form.slug")}</FormLabel>
                       <FormControl>
                         <Input placeholder="organization-slug" {...field} disabled={loading} />
                       </FormControl>
@@ -212,20 +210,15 @@ export default function OrganizationForm({
 
             {/* Additional Information */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold">Additional Information</h3>
+              <h3 className="text-lg font-semibold">{t("form.additional-info")}</h3>
               <FormField
                 control={form.control}
                 name="metadata"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Metadata</FormLabel>
+                    <FormLabel>{t("form.metadata")}</FormLabel>
                     <FormControl>
-                      <Textarea
-                        placeholder="Enter additional metadata (JSON format)"
-                        {...field}
-                        disabled={loading}
-                        rows={4}
-                      />
+                      <Textarea placeholder={t("form.metadata-placeholder")} {...field} disabled={loading} rows={4} />
                     </FormControl>
                     <FormMessage />
                     <p className="text-muted-foreground text-sm">
@@ -247,7 +240,7 @@ export default function OrganizationForm({
           Cancel
         </Button>
         <Button type="submit" onClick={form.handleSubmit(onSubmit)} disabled={loading}>
-          {loading ? "Saving..." : isEditing ? "Update Organization" : "Create Organization"}
+          {loading ? t("form.saving") : isEditing ? t("form.update") : t("form.create")}
         </Button>
       </CardFooter>
     </Card>

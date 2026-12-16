@@ -12,11 +12,16 @@ import UserType from "@/types/common/user-type";
 import { CellAction } from "./cell-action";
 import { ROLE_OPTIONS, ActionMode } from "./options";
 
-export const createColumns = (mode: ActionMode = "normal"): ColumnDef<TDataTableFeatures, UserType>[] => [
+type Translator = (key: string, values?: Record<string, string | number>) => string;
+
+export const createColumns = (
+  mode: ActionMode = "normal",
+  t: Translator = (key) => key,
+): ColumnDef<TDataTableFeatures, UserType>[] => [
   {
     accessorKey: "image",
     id: "avatar",
-    header: "AVATAR",
+    header: t("columns.avatar"),
     cell: ({ row }) => {
       const imageUrl = row.original.image;
       const name = row.original.name;
@@ -39,7 +44,7 @@ export const createColumns = (mode: ActionMode = "normal"): ColumnDef<TDataTable
     id: "name",
     accessorKey: "name",
     header: ({ column }: { column: Column<TDataTableFeatures, UserType, unknown> }) => (
-      <DataTableColumnHeader column={column} title="NAME" />
+      <DataTableColumnHeader column={column} title={t("columns.name")} />
     ),
     cell: ({ row }) => {
       const name = row.getValue("name") as string;
@@ -56,8 +61,8 @@ export const createColumns = (mode: ActionMode = "normal"): ColumnDef<TDataTable
       );
     },
     meta: {
-      label: "Name",
-      placeholder: "Search users...",
+      label: t("columns.name"),
+      placeholder: t("columns.search-placeholder"),
       variant: "text",
       icon: Text,
     },
@@ -67,7 +72,7 @@ export const createColumns = (mode: ActionMode = "normal"): ColumnDef<TDataTable
     id: "role",
     accessorKey: "role",
     header: ({ column }: { column: Column<TDataTableFeatures, UserType, unknown> }) => (
-      <DataTableColumnHeader column={column} title="ROLE" />
+      <DataTableColumnHeader column={column} title={t("columns.role")} />
     ),
     cell: ({ cell }) => {
       const role = cell.getValue<UserType["role"]>() as string;
@@ -81,7 +86,7 @@ export const createColumns = (mode: ActionMode = "normal"): ColumnDef<TDataTable
     },
     enableColumnFilter: true,
     meta: {
-      label: "roles",
+      label: t("columns.roles-label"),
       variant: "multiSelect",
       options: ROLE_OPTIONS,
     },
@@ -89,7 +94,7 @@ export const createColumns = (mode: ActionMode = "normal"): ColumnDef<TDataTable
   {
     accessorKey: "email",
     header: ({ column }: { column: Column<TDataTableFeatures, UserType, unknown> }) => (
-      <DataTableColumnHeader column={column} title="EMAIL" />
+      <DataTableColumnHeader column={column} title={t("columns.email")} />
     ),
     cell: ({ cell }) => {
       const email = cell.getValue<UserType["email"]>() as string;
@@ -104,7 +109,7 @@ export const createColumns = (mode: ActionMode = "normal"): ColumnDef<TDataTable
   },
   {
     accessorKey: "banned",
-    header: "STATUS",
+    header: t("columns.status"),
     cell: ({ cell }) => {
       const banned = cell.getValue<UserType["banned"]>();
       const Icon = banned ? XCircle : CheckCircle2;
@@ -114,7 +119,7 @@ export const createColumns = (mode: ActionMode = "normal"): ColumnDef<TDataTable
       return (
         <Badge variant="outline" className={`capitalize ${statusColor} ${bgColor}`}>
           <Icon className="mr-1 h-3 w-3" />
-          {banned ? "BANNED" : "ACTIVE"}
+          {banned ? t("columns.banned") : t("columns.active")}
         </Badge>
       );
     },
@@ -122,7 +127,7 @@ export const createColumns = (mode: ActionMode = "normal"): ColumnDef<TDataTable
   {
     accessorKey: "createdAt",
     header: ({ column }: { column: Column<TDataTableFeatures, UserType, unknown> }) => (
-      <DataTableColumnHeader column={column} title="CREATED AT" />
+      <DataTableColumnHeader column={column} title={t("columns.created-at")} />
     ),
     cell: ({ cell }) => {
       const createdAt = cell.getValue<UserType["created_at"]>();
@@ -145,7 +150,7 @@ export const createColumns = (mode: ActionMode = "normal"): ColumnDef<TDataTable
 
   {
     id: "actions",
-    header: "ACTIONS",
+    header: t("columns.actions"),
     cell: ({ row }) => <CellAction data={row.original} mode={mode} />,
   },
 ];

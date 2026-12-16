@@ -1,17 +1,19 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { getAuditLogsAction } from "@/actions/common/audit-log-action";
 import { DataTableToolbar } from "@/components/data-table/data-table-toolbar";
 import { DataTableWithActionBar } from "@/components/data-table/data-table-with-action-bar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { auditLogColumns, type AuditLogRow } from "@/features/audit-log/components/columns";
+import { createAuditLogColumns, type AuditLogRow } from "@/features/audit-log/components/columns";
 import { useDataTable } from "@/hooks/use-data-table";
 
 export function AuditLogListing() {
+  const t = useTranslations("dashboard.audit");
   const [rows, setRows] = useState<AuditLogRow[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -58,16 +60,18 @@ export function AuditLogListing() {
 
   const pageCount = Math.max(1, Math.ceil(total / perPage));
 
+  const columns = useMemo(() => createAuditLogColumns(t), [t]);
+
   const { table } = useDataTable({
     data: rows,
-    columns: auditLogColumns,
+    columns,
     pageCount,
     shallow: false,
     debounceMs: 500,
   });
 
   if (loading && rows.length === 0) {
-    return <div className="p-6 text-center text-sm">Loading audit logs...</div>;
+    return <div className="p-6 text-center text-sm">{t("loading")}</div>;
   }
 
   return (
@@ -77,7 +81,7 @@ export function AuditLogListing() {
         <div className="mx-4 flex flex-wrap items-end gap-2 md:mx-6 lg:mx-8">
           <div className="space-y-1">
             <Label htmlFor="audit-from" className="text-xs">
-              From
+              {t("from")}
             </Label>
             <Input
               id="audit-from"
@@ -92,7 +96,7 @@ export function AuditLogListing() {
           </div>
           <div className="space-y-1">
             <Label htmlFor="audit-to" className="text-xs">
-              To
+              {t("to")}
             </Label>
             <Input
               id="audit-to"

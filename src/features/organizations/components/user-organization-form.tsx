@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { v4 as uuidv4 } from "uuid";
@@ -20,6 +21,7 @@ import { useToast } from "@/hooks/use-toast";
 import { OrganizationFormSchema } from "@/schemas/organization";
 
 export default function UserOrganizationForm() {
+  const t = useTranslations("dashboard.organization");
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | undefined>("");
@@ -60,10 +62,10 @@ export default function UserOrganizationForm() {
       const result = await createUserOrganizationAction(traceId, payload);
 
       if (result.code === "00") {
-        const successMessage = "Organization created successfully!";
+        const successMessage = t("user-form.created");
         setSuccess(successMessage);
         toast({
-          title: "Success",
+          title: t("actions.success"),
           description: successMessage,
         });
         form.reset();
@@ -71,19 +73,21 @@ export default function UserOrganizationForm() {
           router.push("/dashboard/organization");
         }, 2000);
       } else {
-        const errorMessage = `Failed: ${result.message || "Unknown error occurred"}`;
+        const errorMessage = t("user-form.failed", { message: result.message || t("user-form.unknown-error") });
         setError(errorMessage);
         toast({
-          title: "Error",
+          title: t("actions.error"),
           description: errorMessage,
           variant: "destructive",
         });
       }
     } catch (error) {
-      const errorMessage = `Failed: ${error instanceof Error ? error.message : "Unknown error"}`;
+      const errorMessage = t("user-form.failed", {
+        message: error instanceof Error ? error.message : t("user-form.unknown-error"),
+      });
       setError(errorMessage);
       toast({
-        title: "Error",
+        title: t("actions.error"),
         description: errorMessage,
         variant: "destructive",
       });
@@ -117,7 +121,7 @@ export default function UserOrganizationForm() {
   return (
     <Card className="mx-auto w-full max-w-2xl">
       <CardHeader>
-        <CardTitle className="text-left text-2xl font-bold">Create Your Organization</CardTitle>
+        <CardTitle className="text-left text-2xl font-bold">{t("form.create-title")}</CardTitle>
         <CardDescription>
           Create your own organization. You can create one organization as a regular user.
         </CardDescription>
@@ -132,7 +136,7 @@ export default function UserOrganizationForm() {
               render={({ field }) => (
                 <div className="space-y-2">
                   <FormItem className="w-full">
-                    <FormLabel className="text-base font-medium">Organization Logo</FormLabel>
+                    <FormLabel className="text-base font-medium">{t("form.logo")}</FormLabel>
                     <FormControl>
                       <FileUploader
                         value={logoFiles}
@@ -165,17 +169,17 @@ export default function UserOrganizationForm() {
 
             {/* Basic Information */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold">Basic Information</h3>
+              <h3 className="text-lg font-semibold">{t("form.basic-info")}</h3>
               <div className="grid grid-cols-1 gap-6">
                 <FormField
                   control={form.control}
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Organization Name *</FormLabel>
+                      <FormLabel>{t("form.name-required")}</FormLabel>
                       <FormControl>
                         <Input
-                          placeholder="Enter organization name"
+                          placeholder={t("form.name-placeholder")}
                           {...field}
                           disabled={loading}
                           onChange={(e) => {
@@ -193,7 +197,7 @@ export default function UserOrganizationForm() {
                   name="slug"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Slug *</FormLabel>
+                      <FormLabel>{t("form.slug-required")}</FormLabel>
                       <FormControl>
                         <Input
                           placeholder="organization-slug"
@@ -217,20 +221,15 @@ export default function UserOrganizationForm() {
 
             {/* Additional Information */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold">Additional Information</h3>
+              <h3 className="text-lg font-semibold">{t("form.additional-info")}</h3>
               <FormField
                 control={form.control}
                 name="metadata"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Metadata</FormLabel>
+                    <FormLabel>{t("form.metadata")}</FormLabel>
                     <FormControl>
-                      <Textarea
-                        placeholder="Enter additional metadata (JSON format)"
-                        {...field}
-                        disabled={loading}
-                        rows={4}
-                      />
+                      <Textarea placeholder={t("form.metadata-placeholder")} {...field} disabled={loading} rows={4} />
                     </FormControl>
                     <FormMessage />
                     <p className="text-muted-foreground text-sm">
@@ -252,7 +251,7 @@ export default function UserOrganizationForm() {
           Cancel
         </Button>
         <Button type="submit" onClick={form.handleSubmit(onSubmit)} disabled={loading}>
-          {loading ? "Creating..." : "Create Organization"}
+          {loading ? t("form.creating") : t("form.create")}
         </Button>
       </CardFooter>
     </Card>

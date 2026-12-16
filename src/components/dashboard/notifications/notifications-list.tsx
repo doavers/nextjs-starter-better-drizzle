@@ -2,6 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -21,11 +22,11 @@ export type NotificationItem = {
   createdAt: Date | string;
 };
 
-const DETAIL_FIELDS: { key: string; label: string }[] = [
-  { key: "ipAddress", label: "IP address" },
-  { key: "userAgent", label: "Device" },
-  { key: "occurredAt", label: "Occurred at" },
-  { key: "sessionId", label: "Session ID" },
+const DETAIL_FIELDS: { key: string; labelKey: string }[] = [
+  { key: "ipAddress", labelKey: "detail-ip" },
+  { key: "userAgent", labelKey: "detail-device" },
+  { key: "occurredAt", labelKey: "detail-occurred" },
+  { key: "sessionId", labelKey: "detail-session" },
 ];
 
 export function NotificationsList({
@@ -35,6 +36,7 @@ export function NotificationsList({
   items: NotificationItem[];
   initialNotificationId?: string;
 }) {
+  const t = useTranslations("dashboard.notifications");
   const router = useRouter();
   const queryClient = useQueryClient();
   const [pending, startTransition] = useTransition();
@@ -49,7 +51,7 @@ export function NotificationsList({
         await queryClient.invalidateQueries({ queryKey: ["notifications"] });
         router.refresh();
       } catch {
-        toast.error("Failed to mark notification as read.");
+        toast.error(t("mark-failed"));
       }
     });
   };
@@ -72,7 +74,7 @@ export function NotificationsList({
         await queryClient.invalidateQueries({ queryKey: ["notifications"] });
         router.refresh();
       } catch {
-        toast.error("Failed to mark notifications as read.");
+        toast.error(t("mark-all-failed"));
       }
     });
   };
@@ -81,12 +83,12 @@ export function NotificationsList({
     <div className="space-y-4">
       <div className="flex justify-end">
         <Button variant="outline" size="sm" disabled={pending || unread === 0} onClick={handleReadAll}>
-          Mark all as read
+          {t("mark-all")}
         </Button>
       </div>
       {items.length === 0 ? (
         <Card>
-          <CardContent className="text-muted-foreground py-10 text-center text-sm">No notifications yet.</CardContent>
+          <CardContent className="text-muted-foreground py-10 text-center text-sm">{t("empty")}</CardContent>
         </Card>
       ) : (
         items.map((item) => (
@@ -105,7 +107,9 @@ export function NotificationsList({
           >
             <CardContent className="flex items-start justify-between gap-4 py-4">
               <div className="space-y-1">
-                <p className="text-sm font-semibold">{item.title}</p>
+                <p className="text-sm font-semibold">
+                  {item.type === "new_login_ip" ? t("new-login-title") : item.title}
+                </p>
                 <p className="text-muted-foreground text-sm">{item.message}</p>
                 <p className="text-muted-foreground text-xs">{new Date(item.createdAt).toLocaleString()}</p>
               </div>
@@ -119,7 +123,7 @@ export function NotificationsList({
                     handleRead(item.id);
                   }}
                 >
-                  Mark read
+                  {t("mark-read")}
                 </Button>
               )}
             </CardContent>
@@ -133,7 +137,7 @@ export function NotificationsList({
             <>
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2">
-                  <span>{selected.title}</span>
+                  <span>{selected.type === "new_login_ip" ? t("new-login-title") : selected.title}</span>
                   <Badge variant="secondary" className="capitalize">
                     {selected.type.replace(/_/g, " ")}
                   </Badge>
@@ -144,12 +148,12 @@ export function NotificationsList({
                 <p className="text-muted-foreground text-xs">{new Date(selected.createdAt).toLocaleString()}</p>
                 {selected.data && (
                   <div className="bg-muted/50 space-y-1.5 rounded-md p-3">
-                    {DETAIL_FIELDS.map(({ key, label }) => {
+                    {DETAIL_FIELDS.map(({ key, labelKey }) => {
                       const value = selected.data?.[key];
                       if (value === undefined || value === null || value === "") return null;
                       return (
                         <div key={key} className="flex gap-2 text-xs">
-                          <span className="text-muted-foreground w-24 shrink-0">{label}</span>
+                          <span className="text-muted-foreground w-24 shrink-0">{t(labelKey)}</span>
                           <span className="font-mono break-all">{String(value)}</span>
                         </div>
                       );

@@ -3,6 +3,7 @@
 import { format } from "date-fns";
 import { ArrowLeftIcon, EditIcon, ShieldIcon, BanIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +17,7 @@ interface UserDetailViewProps {
 }
 
 export function UserDetailView({ user }: UserDetailViewProps) {
+  const t = useTranslations("dashboard.users");
   const router = useRouter();
 
   const handleEdit = () => {
@@ -33,13 +35,13 @@ export function UserDetailView({ user }: UserDetailViewProps) {
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={handleBack}>
             <ArrowLeftIcon className="mr-2 h-4 w-4" />
-            Back
+            {t("detail.back")}
           </Button>
-          <h1 className="text-2xl font-semibold">User Profile</h1>
+          <h1 className="text-2xl font-semibold">{t("detail.title")}</h1>
         </div>
         <Button onClick={handleEdit}>
           <EditIcon className="mr-2 h-4 w-4" />
-          Edit User
+          {t("detail.edit")}
         </Button>
       </div>
 
@@ -63,20 +65,22 @@ export function UserDetailView({ user }: UserDetailViewProps) {
           {/* User Information */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <h3 className="text-muted-foreground text-sm font-medium">Full Name</h3>
+              <h3 className="text-muted-foreground text-sm font-medium">{t("detail.full-name")}</h3>
               <p className="text-base">{user.name}</p>
             </div>
             <div className="space-y-2">
-              <h3 className="text-muted-foreground text-sm font-medium">Email Address</h3>
+              <h3 className="text-muted-foreground text-sm font-medium">{t("detail.email")}</h3>
               <p className="text-base">{user.email}</p>
             </div>
             <div className="space-y-2">
-              <h3 className="text-muted-foreground text-sm font-medium">User ID</h3>
+              <h3 className="text-muted-foreground text-sm font-medium">{t("detail.user-id")}</h3>
               <p className="font-mono text-base">{user.id}</p>
             </div>
             <div className="space-y-2">
-              <h3 className="text-muted-foreground text-sm font-medium">Account Created</h3>
-              <p className="text-base">{user.created_at ? format(new Date(user.created_at), "PPP") : "Unknown"}</p>
+              <h3 className="text-muted-foreground text-sm font-medium">{t("detail.account-created")}</h3>
+              <p className="text-base">
+                {user.created_at ? format(new Date(user.created_at), "PPP") : t("detail.unknown")}
+              </p>
             </div>
           </div>
 
@@ -84,12 +88,12 @@ export function UserDetailView({ user }: UserDetailViewProps) {
 
           {/* Role and Status */}
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Account Status</h3>
+            <h3 className="text-lg font-semibold">{t("detail.account-status")}</h3>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <h4 className="text-muted-foreground flex items-center gap-2 text-sm font-medium">
                   <ShieldIcon className="h-4 w-4" />
-                  Role
+                  {t("detail.role")}
                 </h4>
                 <div>
                   <Badge
@@ -102,10 +106,12 @@ export function UserDetailView({ user }: UserDetailViewProps) {
               <div className="space-y-2">
                 <h4 className="text-muted-foreground flex items-center gap-2 text-sm font-medium">
                   <BanIcon className="h-4 w-4" />
-                  Ban Status
+                  {t("detail.ban-status")}
                 </h4>
                 <div>
-                  <Badge variant={user.banned ? "destructive" : "default"}>{user.banned ? "Banned" : "Active"}</Badge>
+                  <Badge variant={user.banned ? "destructive" : "default"}>
+                    {user.banned ? t("detail.banned") : t("detail.active")}
+                  </Badge>
                 </div>
               </div>
             </div>
@@ -113,16 +119,16 @@ export function UserDetailView({ user }: UserDetailViewProps) {
             {/* Ban Information */}
             {user.banned && (
               <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-800 dark:bg-red-950/20">
-                <h4 className="mb-2 font-medium text-red-800 dark:text-red-200">Ban Details</h4>
+                <h4 className="mb-2 font-medium text-red-800 dark:text-red-200">{t("detail.ban-details")}</h4>
                 {user.ban_reason && (
                   <div className="mb-2">
-                    <span className="text-muted-foreground text-sm font-medium">Reason: </span>
+                    <span className="text-muted-foreground text-sm font-medium">{t("detail.reason")}</span>
                     <span className="text-sm">{user.ban_reason}</span>
                   </div>
                 )}
                 {user.ban_expires && (
                   <div>
-                    <span className="text-muted-foreground text-sm font-medium">Expires: </span>
+                    <span className="text-muted-foreground text-sm font-medium">{t("detail.expires")}</span>
                     <span className="text-sm">{format(new Date(user.ban_expires), "PPP")}</span>
                   </div>
                 )}
@@ -134,16 +140,18 @@ export function UserDetailView({ user }: UserDetailViewProps) {
 
           {/* Additional Information */}
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Additional Information</h3>
+            <h3 className="text-lg font-semibold">{t("detail.additional-info")}</h3>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <h4 className="text-muted-foreground text-sm font-medium">Last Updated</h4>
-                <p className="text-base">{user.updated_at ? format(new Date(user.updated_at), "PPP") : "Never"}</p>
+                <h4 className="text-muted-foreground text-sm font-medium">{t("detail.last-updated")}</h4>
+                <p className="text-base">
+                  {user.updated_at ? format(new Date(user.updated_at), "PPP") : t("detail.never")}
+                </p>
               </div>
               <div className="space-y-2">
-                <h4 className="text-muted-foreground text-sm font-medium">Email Verified</h4>
+                <h4 className="text-muted-foreground text-sm font-medium">{t("detail.email-verified")}</h4>
                 <Badge variant={user.email_verified ? "default" : "secondary"}>
-                  {user.email_verified ? "Verified" : "Not Verified"}
+                  {user.email_verified ? t("detail.verified") : t("detail.not-verified")}
                 </Badge>
               </div>
             </div>

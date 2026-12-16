@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import React, { useState } from "react";
 
 import { getUsersAction } from "@/actions/common/user-action";
@@ -15,6 +16,7 @@ interface UserListingPageWithModeProps {
 }
 
 export default function UserListingPageWithMode({ traceId }: UserListingPageWithModeProps) {
+  const t = useTranslations("dashboard.users");
   const [actionMode] = useState<ActionMode>("dropdown");
   const [users, setUsers] = useState<UserType[]>([]);
   const [totalUsers, setTotalUsers] = useState(0);
@@ -46,12 +48,12 @@ export default function UserListingPageWithMode({ traceId }: UserListingPageWith
     fetchUsers();
   }, [traceId]);
 
-  const tableColumns = createColumns(actionMode);
+  const tableColumns = createColumns(actionMode, t);
 
   if (loading) {
     return (
       <div className="flex justify-center p-6">
-        <div>Loading users...</div>
+        <div>{t("loading")}</div>
       </div>
     );
   }
@@ -61,8 +63,8 @@ export default function UserListingPageWithMode({ traceId }: UserListingPageWith
     return (
       <div className="flex flex-col items-center justify-center py-12">
         <div className="text-center">
-          <h3 className="text-muted-foreground mt-2 text-sm font-semibold">No users found</h3>
-          <p className="text-muted-foreground mt-1 text-sm">Get started by creating a new user.</p>
+          <h3 className="text-muted-foreground mt-2 text-sm font-semibold">{t("no-users")}</h3>
+          <p className="text-muted-foreground mt-1 text-sm">{t("no-users-desc")}</p>
         </div>
       </div>
     );
@@ -73,8 +75,8 @@ export default function UserListingPageWithMode({ traceId }: UserListingPageWith
     return (
       <div className="flex flex-col items-center justify-center py-12">
         <div className="text-center">
-          <h3 className="text-muted-foreground mt-2 text-sm font-semibold">No users match your filters</h3>
-          <p className="text-muted-foreground mt-1 text-sm">Try adjusting your search criteria or filters.</p>
+          <h3 className="text-muted-foreground mt-2 text-sm font-semibold">{t("no-match")}</h3>
+          <p className="text-muted-foreground mt-1 text-sm">{t("no-match-desc")}</p>
         </div>
       </div>
     );

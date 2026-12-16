@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { MailIcon, UserPlusIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
@@ -31,6 +32,7 @@ interface InviteMemberModalProps {
 }
 
 export function InviteMemberModal({ isOpen, onClose, organizationId, traceId }: InviteMemberModalProps) {
+  const t = useTranslations("dashboard.organization");
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
 
@@ -54,23 +56,23 @@ export function InviteMemberModal({ isOpen, onClose, organizationId, traceId }: 
 
         if (result.code === "00") {
           toast({
-            title: "Invitation sent",
-            description: `Invitation has been sent to ${data.email}`,
+            title: t("invite.sent"),
+            description: t("invite.sent-desc", { email: data.email }),
           });
 
           form.reset();
           onClose();
         } else {
           toast({
-            title: "Error",
-            description: result.message || "Failed to send invitation. Please try again.",
+            title: t("invite.error"),
+            description: result.message || t("invite.failed"),
             variant: "destructive",
           });
         }
       } catch {
         toast({
-          title: "Error",
-          description: "Failed to send invitation. Please try again.",
+          title: t("invite.error"),
+          description: t("invite.failed"),
           variant: "destructive",
         });
       }
@@ -83,11 +85,9 @@ export function InviteMemberModal({ isOpen, onClose, organizationId, traceId }: 
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <UserPlusIcon className="h-5 w-5" />
-            Invite Team Member
+            {t("invite.title")}
           </DialogTitle>
-          <DialogDescription>
-            Send an invitation to join your organization. They will receive an email with instructions to accept.
-          </DialogDescription>
+          <DialogDescription>{t("invite.desc")}</DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
@@ -97,7 +97,7 @@ export function InviteMemberModal({ isOpen, onClose, organizationId, traceId }: 
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email address</FormLabel>
+                  <FormLabel>{t("invite.email-label")}</FormLabel>
                   <FormControl>
                     <Input placeholder="colleague@example.com" type="email" {...field} disabled={isPending} />
                   </FormControl>
@@ -111,16 +111,16 @@ export function InviteMemberModal({ isOpen, onClose, organizationId, traceId }: 
               name="role"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Role</FormLabel>
+                  <FormLabel>{t("invite.role-label")}</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isPending}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Choose a role for the member" />
+                        <SelectValue placeholder={t("invite.role-placeholder")} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="member">Member</SelectItem>
-                      <SelectItem value="admin">Admin</SelectItem>
+                      <SelectItem value="member">{t("invite.role-member")}</SelectItem>
+                      <SelectItem value="admin">{t("invite.role-admin")}</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -133,10 +133,10 @@ export function InviteMemberModal({ isOpen, onClose, organizationId, traceId }: 
               name="message"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Personal message (optional)</FormLabel>
+                  <FormLabel>{t("invite.message-label")}</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="Add a personal message to the invitation..."
+                      placeholder={t("invite.message-placeholder")}
                       className="resize-none"
                       {...field}
                       disabled={isPending}
@@ -149,18 +149,18 @@ export function InviteMemberModal({ isOpen, onClose, organizationId, traceId }: 
 
             <div className="flex justify-end space-x-2 pt-4">
               <Button type="button" variant="outline" onClick={onClose} disabled={isPending}>
-                Cancel
+                {t("invite.cancel")}
               </Button>
               <Button type="submit" disabled={isPending}>
                 {isPending ? (
                   <>
                     <MailIcon className="mr-2 h-4 w-4 animate-spin" />
-                    Sending...
+                    {t("invite.sending")}
                   </>
                 ) : (
                   <>
                     <MailIcon className="mr-2 h-4 w-4" />
-                    Send Invitation
+                    {t("invite.send")}
                   </>
                 )}
               </Button>

@@ -1,6 +1,7 @@
 import { PlusIcon, UsersIcon } from "lucide-react";
 import { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { SearchParams } from "nuqs/server";
 import { Suspense } from "react";
 import { v4 as uuidv4 } from "uuid";
@@ -16,10 +17,10 @@ import { searchParamsCache } from "@/lib/searchparams";
 import { requireAdmin } from "@/lib/server-access-control";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "Dashboard: Users",
-  description: "Manage users, roles, and permissions",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("dashboard.users");
+  return { title: t("meta-title"), description: t("meta-desc") };
+}
 
 type pageProps = {
   searchParams: Promise<SearchParams>;
@@ -28,6 +29,7 @@ type pageProps = {
 export default async function Page(props: pageProps) {
   // Require admin or superadmin role to access user management
   await requireAdmin();
+  const t = await getTranslations("dashboard.users");
 
   const traceId = uuidv4();
   const searchParams = await props.searchParams;
@@ -40,23 +42,19 @@ export default async function Page(props: pageProps) {
         {/* Header Section */}
         <div className="flex items-start justify-between">
           <div className="space-y-1">
-            <Heading
-              title="User Management"
-              description="Manage users, roles, and permissions"
-              icon={<UsersIcon className="h-6 w-6" />}
-            />
+            <Heading title={t("title")} description={t("description")} icon={<UsersIcon className="h-6 w-6" />} />
           </div>
           <Link href="/dashboard/user/new" className={cn(buttonVariants(), "gap-2 text-xs md:text-sm")}>
             <PlusIcon className="h-4 w-4" />
-            Add New User
+            {t("add-new")}
           </Link>
         </div>
 
         {/* Main Content */}
         <Card className="flex-1">
           <CardHeader className="px-6 py-4">
-            <CardTitle className="text-lg font-semibold">Users</CardTitle>
-            <CardDescription>View, edit, and manage all user accounts in the system.</CardDescription>
+            <CardTitle className="text-lg font-semibold">{t("card-title")}</CardTitle>
+            <CardDescription>{t("card-desc")}</CardDescription>
           </CardHeader>
           <Separator />
           <CardContent className="p-0">

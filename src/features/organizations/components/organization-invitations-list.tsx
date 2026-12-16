@@ -1,6 +1,7 @@
 "use client";
 
 import { MailIcon, TrashIcon, RefreshCwIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition, useEffect, useCallback } from "react";
 
 import { getOrganizationInvitationsAction, cancelInvitationAction } from "@/actions/common/organization-action";
@@ -28,6 +29,7 @@ interface OrganizationInvitationsListProps {
 }
 
 export function OrganizationInvitationsList({ organizationId, traceId, onRefresh }: OrganizationInvitationsListProps) {
+  const t = useTranslations("dashboard.organization");
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [selectedInvitation, setSelectedInvitation] = useState<Invitation | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -72,23 +74,23 @@ export function OrganizationInvitationsList({ organizationId, traceId, onRefresh
 
         if (result.code === "00") {
           toast({
-            title: "Success",
-            description: "Invitation cancelled successfully.",
+            title: t("actions.success"),
+            description: t("invitations.cancelled-success"),
           });
           // Refresh the invitations list
           fetchInvitations(false);
           onRefresh?.();
         } else {
           toast({
-            title: "Error",
-            description: result.message || "Failed to cancel invitation.",
+            title: t("actions.error"),
+            description: result.message || t("invitations.cancel-failed"),
             variant: "destructive",
           });
         }
       } catch {
         toast({
-          title: "Error",
-          description: "Failed to cancel invitation.",
+          title: t("actions.error"),
+          description: t("invitations.cancel-failed"),
           variant: "destructive",
         });
       } finally {
@@ -107,14 +109,14 @@ export function OrganizationInvitationsList({ organizationId, traceId, onRefresh
         // await resendInvitationAction(traceId, invitation.id);
 
         toast({
-          title: "Success",
-          description: `Invitation resent to ${invitation.email} successfully.`,
+          title: t("actions.success"),
+          description: t("invitations.resent", { email: invitation.email }),
         });
         onRefresh?.();
       } catch {
         toast({
-          title: "Error",
-          description: `Failed to resend invitation to ${invitation.email}.`,
+          title: t("actions.error"),
+          description: t("invitations.resend-failed", { email: invitation.email }),
           variant: "destructive",
         });
       }
@@ -157,9 +159,9 @@ export function OrganizationInvitationsList({ organizationId, traceId, onRefresh
       <Card>
         <CardHeader>
           <div>
-            <CardTitle>Pending Invitations</CardTitle>
+            <CardTitle>{t("invitations.pending-title")}</CardTitle>
             <CardDescription>
-              Manage pending invitations to {currentOrganization?.name || "your organization"}
+              {t("invitations.pending-desc", { name: currentOrganization?.name || t("invitations.your-organization") })}
             </CardDescription>
           </div>
         </CardHeader>
@@ -167,13 +169,13 @@ export function OrganizationInvitationsList({ organizationId, traceId, onRefresh
           {isLoading ? (
             <div className="py-8 text-center">
               <div className="border-primary mx-auto h-8 w-8 animate-spin rounded-full border-4 border-t-transparent"></div>
-              <p className="text-muted-foreground mt-2 text-sm">Loading invitations...</p>
+              <p className="text-muted-foreground mt-2 text-sm">{t("invitations.loading")}</p>
             </div>
           ) : pendingInvitations.length === 0 ? (
             <div className="py-8 text-center">
               <MailIcon className="text-muted-foreground mx-auto h-12 w-12" />
-              <h3 className="mt-2 text-sm font-semibold">No pending invitations</h3>
-              <p className="text-muted-foreground mt-1 text-sm">All invitations have been accepted or have expired.</p>
+              <h3 className="mt-2 text-sm font-semibold">{t("invitations.no-pending")}</h3>
+              <p className="text-muted-foreground mt-1 text-sm">{t("invitations.no-pending-desc")}</p>
             </div>
           ) : (
             <div className="space-y-4">
@@ -190,10 +192,12 @@ export function OrganizationInvitationsList({ organizationId, traceId, onRefresh
                         {getStatusBadge(invitation.status)}
                       </div>
                       <p className="text-muted-foreground text-sm">
-                        Invited by {invitation.inviterName} • Expires{" "}
-                        {!isNaN(new Date(invitation.expiresAt).getTime())
-                          ? new Date(invitation.expiresAt).toLocaleDateString()
-                          : "Invalid date"}
+                        {t("invitations.invited-by", {
+                          name: invitation.inviterName,
+                          date: !isNaN(new Date(invitation.expiresAt).getTime())
+                            ? new Date(invitation.expiresAt).toLocaleDateString()
+                            : t("invitations.invalid-date"),
+                        })}
                       </p>
                     </div>
                   </div>
@@ -205,7 +209,7 @@ export function OrganizationInvitationsList({ organizationId, traceId, onRefresh
                       disabled={isPending}
                     >
                       <RefreshCwIcon className="mr-1 h-4 w-4" />
-                      Resend
+                      {t("invitations.resend")}
                     </Button>
                     <Button
                       variant="outline"
@@ -214,7 +218,7 @@ export function OrganizationInvitationsList({ organizationId, traceId, onRefresh
                       disabled={isPending}
                     >
                       <TrashIcon className="h-4 w-4" />
-                      Cancel
+                      {t("invitations.cancel")}
                     </Button>
                   </div>
                 </div>
@@ -225,7 +229,7 @@ export function OrganizationInvitationsList({ organizationId, traceId, onRefresh
           {otherInvitations.length > 0 && (
             <>
               <div className="mt-8">
-                <h4 className="mb-4 text-sm font-semibold">Past Invitations</h4>
+                <h4 className="mb-4 text-sm font-semibold">{t("invitations.past-title")}</h4>
                 <div className="space-y-4">
                   {otherInvitations.map((invitation) => (
                     <div
@@ -243,11 +247,14 @@ export function OrganizationInvitationsList({ organizationId, traceId, onRefresh
                             {getStatusBadge(invitation.status)}
                           </div>
                           <p className="text-muted-foreground text-sm">
-                            Invited by {invitation.inviterName} •{" "}
-                            {invitation.status === "expired" ? "Expired" : "Cancelled"}{" "}
-                            {!isNaN(new Date(invitation.expiresAt).getTime())
-                              ? new Date(invitation.expiresAt).toLocaleDateString()
-                              : "Invalid date"}
+                            {t("invitations.invited-by-status", {
+                              name: invitation.inviterName,
+                              status:
+                                invitation.status === "expired" ? t("invitations.expired") : t("invitations.cancelled"),
+                              date: !isNaN(new Date(invitation.expiresAt).getTime())
+                                ? new Date(invitation.expiresAt).toLocaleDateString()
+                                : t("invitations.invalid-date"),
+                            })}
                           </p>
                         </div>
                       </div>
@@ -265,8 +272,8 @@ export function OrganizationInvitationsList({ organizationId, traceId, onRefresh
         onClose={() => setDeleteModalOpen(false)}
         onConfirm={confirmCancelInvitation}
         loading={isPending}
-        title="Cancel Invitation"
-        description={`Are you sure you want to cancel the invitation for ${selectedInvitation?.email}? This action cannot be undone.`}
+        title={t("invitations.cancel-title")}
+        description={t("invitations.cancel-desc", { email: selectedInvitation?.email ?? "" })}
       />
     </>
   );

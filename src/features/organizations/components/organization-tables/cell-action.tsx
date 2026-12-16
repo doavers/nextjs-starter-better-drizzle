@@ -2,6 +2,7 @@
 
 import { EditIcon, TrashIcon, EyeIcon, UsersIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { v4 as uuidv4 } from "uuid";
 
@@ -18,6 +19,7 @@ interface CellActionProps {
 }
 
 export const CellAction: React.FC<CellActionProps> = ({ data }) => {
+  const t = useTranslations("dashboard.organization");
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
@@ -38,21 +40,21 @@ export const CellAction: React.FC<CellActionProps> = ({ data }) => {
 
         if (result.code === "00") {
           toast({
-            title: "Success",
-            description: "Organization deleted successfully.",
+            title: t("actions.success"),
+            description: t("actions.deleted"),
           });
           router.refresh();
         } else {
           toast({
-            title: "Error",
-            description: result.message || "Failed to delete organization.",
+            title: t("actions.error"),
+            description: result.message || t("actions.delete-failed"),
             variant: "destructive",
           });
         }
       } catch {
         toast({
-          title: "Error",
-          description: "An unexpected error occurred.",
+          title: t("actions.error"),
+          description: t("actions.unexpected"),
           variant: "destructive",
         });
       } finally {
@@ -85,7 +87,7 @@ export const CellAction: React.FC<CellActionProps> = ({ data }) => {
           onClose={() => setOpen(false)}
           onConfirm={onConfirm}
           loading={isPending}
-          title="Delete Organization"
+          title={t("actions.delete-title")}
           description={`Are you sure you want to delete ${data.name}? This action cannot be undone and will remove all associated data.`}
         />
         <div className="flex items-center gap-1">
@@ -102,7 +104,7 @@ export const CellAction: React.FC<CellActionProps> = ({ data }) => {
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>View Details</p>
+              <p>{t("actions.view-details")}</p>
             </TooltipContent>
           </Tooltip>
 
@@ -120,7 +122,7 @@ export const CellAction: React.FC<CellActionProps> = ({ data }) => {
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
-                <p>Edit Organization</p>
+                <p>{t("actions.edit")}</p>
               </TooltipContent>
             </Tooltip>
           )}
@@ -138,7 +140,7 @@ export const CellAction: React.FC<CellActionProps> = ({ data }) => {
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>View Members</p>
+              <p>{t("actions.view-members")}</p>
             </TooltipContent>
           </Tooltip>
 
@@ -156,7 +158,7 @@ export const CellAction: React.FC<CellActionProps> = ({ data }) => {
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
-                <p>Delete Organization</p>
+                <p>{t("actions.delete")}</p>
               </TooltipContent>
             </Tooltip>
           )}

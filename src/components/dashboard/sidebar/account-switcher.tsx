@@ -3,6 +3,7 @@
 import { BadgeCheck, Bell, CreditCard, LogOut } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -29,6 +30,7 @@ export function AccountSwitcher({
     readonly role: string;
   }>;
 }) {
+  const t = useTranslations("dashboard.nav");
   const router = useRouter();
   const [activeUser, setActiveUser] = useState(users[0]);
 
@@ -73,23 +75,23 @@ export function AccountSwitcher({
         <DropdownMenuGroup>
           <DropdownMenuItem>
             <BadgeCheck />
-            Account
+            {t("account")}
           </DropdownMenuItem>
           <DropdownMenuItem>
             <CreditCard />
-            Billing
+            {t("billing")}
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
             <Link href="/dashboard/notifications">
               <Bell />
-              Notifications
+              {t("notifications")}
             </Link>
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-red-500">
           <LogOut />
-          Log out
+          {t("logout")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

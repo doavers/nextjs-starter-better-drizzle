@@ -4,6 +4,7 @@ import { UserRole } from "@/config/role-config";
 
 export interface NavSubItem {
   title: string;
+  i18nKey?: string;
   url: string;
   icon?: LucideIcon;
   comingSoon?: boolean;
@@ -14,6 +15,7 @@ export interface NavSubItem {
 
 export interface NavMainItem {
   title: string;
+  i18nKey?: string;
   url: string;
   icon?: LucideIcon;
   subItems?: NavSubItem[];
@@ -36,6 +38,7 @@ export const sidebarItems: NavGroup[] = [
     items: [
       {
         title: "Dashboard",
+        i18nKey: "dashboard",
         url: "/dashboard/default",
         icon: LayoutDashboard,
       },
@@ -59,32 +62,37 @@ export const sidebarItems: NavGroup[] = [
       // },
       {
         title: "Kanban",
+        i18nKey: "kanban",
         url: "/dashboard/kanban",
         icon: Kanban,
       },
       {
         title: "Users",
+        i18nKey: "users",
         url: "/dashboard/user",
         icon: Users,
         requiredRole: [UserRole.SUPERADMIN, UserRole.ADMIN],
         subItems: [
-          { title: "Add User", url: "/dashboard/user/new", newTab: false },
-          { title: "User List", url: "/dashboard/user", newTab: false },
+          { title: "Add User", i18nKey: "add-user", url: "/dashboard/user/new", newTab: false },
+          { title: "User List", i18nKey: "user-list", url: "/dashboard/user", newTab: false },
         ],
       },
       {
         title: "Organizations",
+        i18nKey: "organizations",
         url: "/dashboard/organization",
         icon: Building2,
         subItems: [
           {
             title: "Add Organization",
+            i18nKey: "add-organization",
             url: "/dashboard/organization/new",
             newTab: false,
             requiredRole: [UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.USER],
           },
           {
             title: "Organization List",
+            i18nKey: "organization-list",
             url: "/dashboard/organization",
             newTab: false,
             requiredRole: [UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.USER],
@@ -93,6 +101,7 @@ export const sidebarItems: NavGroup[] = [
       },
       {
         title: "Audit Log",
+        i18nKey: "audit-log",
         url: "/dashboard/audit-log",
         icon: ScrollText,
         requiredRole: [UserRole.SUPERADMIN, UserRole.ADMIN],

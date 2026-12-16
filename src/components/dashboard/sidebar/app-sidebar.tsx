@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { Settings, CircleHelp, Search, Database, ClipboardList, File, Command } from "lucide-react";
+import { Settings, CircleHelp, Search, Command } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { OrganizationSwitcher } from "@/components/organization/organization-switcher";
 import { Separator } from "@/components/ui/separator";
@@ -24,48 +25,17 @@ import { NavMain } from "./nav-main";
 import { NavSecondary } from "./nav-secondary";
 import { NavUser } from "./nav-user";
 
-const data = {
-  navSecondary: [
-    {
-      title: "Settings",
-      url: "/dashboard/settings",
-      icon: Settings,
-    },
-    {
-      title: "Get Help",
-      url: "#",
-      icon: CircleHelp,
-    },
-    {
-      title: "Search",
-      url: "#",
-      icon: Search,
-    },
-  ],
-  documents: [
-    {
-      name: "Data Library",
-      url: "#",
-      icon: Database,
-    },
-    {
-      name: "Reports",
-      url: "#",
-      icon: ClipboardList,
-    },
-    {
-      name: "Word Assistant",
-      url: "#",
-      icon: File,
-    },
-  ],
-};
-
 type AppSidebarProps = {
   users?: any[] | UserType[];
 } & React.ComponentProps<typeof Sidebar>;
 
 export function AppSidebar({ users, ...props }: AppSidebarProps) {
+  const t = useTranslations("dashboard.nav");
+  const navSecondary = [
+    { title: t("settings"), url: "/dashboard/settings", icon: Settings },
+    { title: t("get-help"), url: "#", icon: CircleHelp },
+    { title: t("search"), url: "#", icon: Search },
+  ];
   const appName = APP_CONFIG.name;
   const appUrl = APP_CONFIG.url;
   const { data: session } = useSession();
@@ -97,7 +67,7 @@ export function AppSidebar({ users, ...props }: AppSidebarProps) {
       <SidebarContent>
         <NavMain items={sidebarItems} />
         {/* <NavDocuments items={data.documents} /> */}
-        <NavSecondary items={data.navSecondary} className="mt-auto" />
+        <NavSecondary items={navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={users && users.length > 0 ? users[0] : null} />

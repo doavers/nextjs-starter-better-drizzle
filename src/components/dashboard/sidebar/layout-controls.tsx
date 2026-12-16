@@ -2,6 +2,7 @@
 "use client";
 
 import { Settings } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -23,6 +24,7 @@ type LayoutControlsProps = {
 };
 
 export function LayoutControls(props: LayoutControlsProps) {
+  const t = useTranslations("dashboard.layout");
   const { variant, collapsible, contentLayout, navbarStyle } = props;
 
   const themeMode = usePreferencesStore((s) => s.themeMode);
@@ -61,15 +63,15 @@ export function LayoutControls(props: LayoutControlsProps) {
       <PopoverContent align="end">
         <div className="flex flex-col gap-5">
           <div className="space-y-1.5">
-            <h4 className="text-sm leading-none font-medium">Layout Settings</h4>
-            <p className="text-muted-foreground text-xs">Customize your dashboard layout preferences.</p>
+            <h4 className="text-sm leading-none font-medium">{t("title")}</h4>
+            <p className="text-muted-foreground text-xs">{t("desc")}</p>
           </div>
           <div className="space-y-3">
             <div className="space-y-1">
-              <Label className="text-xs font-medium">Preset</Label>
+              <Label className="text-xs font-medium">{t("preset")}</Label>
               <Select value={themePreset} onValueChange={(value) => handleValueChange("theme_preset", value)}>
                 <SelectTrigger size="sm" className="w-full text-xs">
-                  <SelectValue placeholder="Preset" />
+                  <SelectValue placeholder={t("preset")} />
                 </SelectTrigger>
                 <SelectContent>
                   {THEME_PRESET_OPTIONS.map((preset) => (
@@ -88,7 +90,7 @@ export function LayoutControls(props: LayoutControlsProps) {
             </div>
 
             <div className="space-y-1">
-              <Label className="text-xs font-medium">Mode</Label>
+              <Label className="text-xs font-medium">{t("mode")}</Label>
               <ToggleGroup
                 className="w-full"
                 size="sm"
@@ -107,7 +109,7 @@ export function LayoutControls(props: LayoutControlsProps) {
             </div>
 
             <div className="space-y-1">
-              <Label className="text-xs font-medium">Sidebar Variant</Label>
+              <Label className="text-xs font-medium">{t("sidebar-variant")}</Label>
               <ToggleGroup
                 className="w-full"
                 size="sm"
@@ -130,7 +132,7 @@ export function LayoutControls(props: LayoutControlsProps) {
             </div>
 
             <div className="space-y-1">
-              <Label className="text-xs font-medium">Navbar Style</Label>
+              <Label className="text-xs font-medium">{t("navbar-style")}</Label>
               <ToggleGroup
                 className="w-full"
                 size="sm"
@@ -149,7 +151,7 @@ export function LayoutControls(props: LayoutControlsProps) {
             </div>
 
             <div className="space-y-1">
-              <Label className="text-xs font-medium">Sidebar Collapsible</Label>
+              <Label className="text-xs font-medium">{t("sidebar-collapsible")}</Label>
               <ToggleGroup
                 className="w-full"
                 size="sm"
@@ -168,7 +170,7 @@ export function LayoutControls(props: LayoutControlsProps) {
             </div>
 
             <div className="space-y-1">
-              <Label className="text-xs font-medium">Content Layout</Label>
+              <Label className="text-xs font-medium">{t("content-layout")}</Label>
               <ToggleGroup
                 className="w-full"
                 size="sm"
