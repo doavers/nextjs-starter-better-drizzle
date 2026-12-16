@@ -36,28 +36,52 @@ export const getCurrentUser = async () => {
 export const userEmailSignIn = async (email: string, password: string) => {
   try {
     let bearerJwt = "";
-    const data = await auth.api.signInEmail({
+    const incomingHeaders = await headers();
+    const { headers: signInHeaders, response: data } = await auth.api.signInEmail({
       body: {
         email,
         password,
       },
-      headers: await headers(),
+      headers: incomingHeaders,
+      returnHeaders: true,
     });
 
     // A second factor is pending; this endpoint does not forward the challenge cookie.
     if (data && "twoFactorRedirect" in data) {
       return {
         success: false,
+        twoFactorRequired: true,
         message: "Two-factor authentication is required for this account.",
       };
     }
 
     if (data) {
+      const cookies = new Map<string, string>();
+      const collect = (header: string) => {
+        for (const part of header.split(";")) {
+          const idx = part.indexOf("=");
+          if (idx < 0) continue;
+          const name = part.slice(0, idx).trim();
+          const value = part.slice(idx + 1).trim();
+          if (name) cookies.set(name, value);
+        }
+      };
+      collect(incomingHeaders.get("cookie") ?? "");
+      for (const setCookie of signInHeaders.getSetCookie()) {
+        collect(setCookie);
+      }
+      const mergedHeaders = new Headers(incomingHeaders);
+      mergedHeaders.set(
+        "cookie",
+        Array.from(cookies.entries())
+          .map(([name, value]) => `${name}=${value}`)
+          .join("; "),
+      );
+
       const { token } = await auth.api.getToken({
-        headers: await headers(),
+        headers: mergedHeaders,
       });
       bearerJwt = token;
-      console.log("JWT Token:", token);
     }
 
     return {

@@ -142,7 +142,7 @@ export const sendNewLoginAlertEmail = async (
       ipAddress: details.ipAddress,
       userAgent: details.userAgent ?? "Unknown",
       time,
-      notificationsUrl: `${domain}/dashboard/notifications`,
+      notificationsUrl: `${domain ?? "http://localhost:3000"}/dashboard/notifications`,
     }),
   });
 

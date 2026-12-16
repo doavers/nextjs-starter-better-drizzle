@@ -13,7 +13,8 @@ import { APP_CONFIG } from "@/config/app-config";
 import { LDAP_ENABLED, isLdapEmail } from "@/config/ldap-config";
 import { MFA_ENABLED } from "@/config/mfa-config";
 import { UserRole } from "@/config/role-config";
-import { getTrustedIpHeaders } from "@/lib/request-ip";
+import { recordAudit } from "@/lib/audit";
+import { getRequestContext, getTrustedIpHeaders } from "@/lib/request-ip";
 
 import { db } from "../db/drizzle";
 
@@ -151,6 +152,25 @@ export const auth = betterAuth({
               activeOrganizationId: null,
             },
           };
+        },
+      },
+      delete: {
+        before: async (session, ctx) => {
+          if (ctx?.path !== "/sign-out") return;
+          const user = await ctx.context.internalAdapter.findUserById(session.userId);
+          const headers = ctx.headers ?? ctx.request?.headers ?? new Headers();
+          await recordAudit({
+            eventType: "auth.logout",
+            category: "auth",
+            action: "logout",
+            actor: {
+              id: user?.id ?? session.userId,
+              email: user?.email ?? null,
+              role: (user as { role?: string | null } | null)?.role ?? null,
+            },
+            target: { type: "user", id: session.userId, label: user?.email ?? null },
+            context: getRequestContext(headers),
+          });
         },
       },
     },

@@ -33,8 +33,13 @@ export async function POST(request: NextRequest) {
   });
 
   try {
-    const session = await auth.api.getSession({ headers: headersList });
-    const actor = actorFromSession(session);
+    let actor;
+    try {
+      const session = await auth.api.getSession({ headers: headersList });
+      actor = actorFromSession(session);
+    } catch {
+      actor = undefined;
+    }
 
     const accessTokenCookies = request.cookies.get("accessToken");
     if (accessTokenCookies) {

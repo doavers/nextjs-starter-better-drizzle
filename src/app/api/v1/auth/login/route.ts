@@ -47,15 +47,17 @@ export async function POST(request: NextRequest) {
 
     const loggedUser = await userEmailSignIn(email, password);
     if (!loggedUser.success) {
-      await recordAudit({
-        eventType: "auth.login.failed",
-        category: "auth",
-        action: "login_failed",
-        actor: { email },
-        target: { type: "user", label: email },
-        metadata: { path: "/api/v1/auth/login", status: 400 },
-        context: getRequestContext(request.headers),
-      });
+      if (!("twoFactorRequired" in loggedUser) || !loggedUser.twoFactorRequired) {
+        await recordAudit({
+          eventType: "auth.login.failed",
+          category: "auth",
+          action: "login_failed",
+          actor: { email },
+          target: { type: "user", label: email },
+          metadata: { path: "/api/v1/auth/login", status: 400 },
+          context: getRequestContext(request.headers),
+        });
+      }
       const responseTime = Date.now() - startTime;
       return rejectApiResponse({
         traceId,

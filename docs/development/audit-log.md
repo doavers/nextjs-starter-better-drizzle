@@ -39,6 +39,13 @@ controls the email only.
 Direct origin access must be blocked so clients cannot spoof `cf-connecting-ip`
 or `x-forwarded-for`.
 
+## Deployment prerequisites
+
+- Confirm the legacy `audit_logs` table is empty before applying the migration.
+- The origin must sit behind the proxy that overwrites the trusted IP headers.
+- Failed-login audit rows are bounded by the auth rate limits.
+- Notification email is sent fire-and-forget; delivery failures do not block login.
+
 ## Checks
 
 - `npm run check:audit` — redaction, diff, IP parsing, and `classifyNewIp` asserts.

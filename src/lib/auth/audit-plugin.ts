@@ -14,7 +14,6 @@ const LOGIN_PATHS: Record<string, string> = {
 };
 
 const SECURITY_EVENTS: Record<string, { eventType: string; category: AuditCategory; action: string }> = {
-  "/sign-out": { eventType: "auth.logout", category: "auth", action: "logout" },
   "/sign-up/email": { eventType: "user.register", category: "user", action: "create" },
   "/change-password": { eventType: "auth.password_changed", category: "auth", action: "password_change" },
   "/two-factor/enable": { eventType: "auth.2fa_enabled", category: "security", action: "enable" },
@@ -113,6 +112,41 @@ export const auditPlugin = (): BetterAuthPlugin => ({
             action: event.action,
             actor,
             target: targetId || targetLabel ? { type: "user", id: targetId, label: targetLabel } : undefined,
+            metadata: { path },
+            context: getRequestContext(headers),
+          });
+        }),
+      },
+      {
+        matcher: (ctx) => {
+          const path = ctx.path ?? "";
+          if (!path.startsWith("/organization/")) return false;
+          if (ctx.request?.method === "GET") return false;
+          const tail = path.slice("/organization/".length);
+          const firstSegment = tail.split("/")[0] ?? "";
+          return !/^(get|list|has|check)-/.test(firstSegment);
+        },
+        handler: createAuthMiddleware(async (ctx) => {
+          if (ctx.context.returned instanceof Error) return;
+          const path = ctx.path ?? "";
+          const tail = path.slice("/organization/".length);
+          const action = tail.replace(/-/g, "_");
+          const sessionUser = ctx.context.session?.user ?? ctx.context.newSession?.user;
+          const body = (ctx.body ?? {}) as { organizationId?: unknown; id?: unknown };
+          const organizationId =
+            typeof body.organizationId === "string"
+              ? body.organizationId
+              : typeof body.id === "string"
+                ? body.id
+                : null;
+          const headers = ctx.headers ?? ctx.request?.headers ?? new Headers();
+
+          await recordAudit({
+            eventType: `organization.${action}`,
+            category: "organization",
+            action,
+            actor: actorFromUser(sessionUser as { id?: string; email?: string; role?: string | null } | undefined),
+            target: { type: "organization", id: organizationId, label: null },
             metadata: { path },
             context: getRequestContext(headers),
           });
