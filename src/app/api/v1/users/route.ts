@@ -6,6 +6,7 @@ import { v4 as uuidv4 } from "uuid";
 import { UserRole } from "@/config/role-config";
 import { rejectApiResponse } from "@/lib/api/reject-response";
 import { accessRoleValidation } from "@/lib/api/role-validation";
+import { auditApiAction } from "@/lib/audit-api";
 import { validateToken } from "@/lib/jwt";
 import logger from "@/lib/logger";
 import { getUserByEmail, getUsers, signUp } from "@/server/users";
@@ -192,6 +193,19 @@ export async function POST(request: Request) {
         customMessage: result.message,
       });
     }
+
+    const createdUser = (result.data as { user?: { id?: string; email?: string; name?: string } } | null)?.user;
+    await auditApiAction({
+      jwtData,
+      request,
+      eventType: "user.create",
+      category: "user",
+      action: "create",
+      target: { type: "user", id: createdUser?.id ?? null, label: createdUser?.email ?? email },
+      changes: {
+        after: { email, name: username, role: "user" },
+      },
+    });
 
     const responseHttp = 201;
     const responseTime = Date.now() - startTime;

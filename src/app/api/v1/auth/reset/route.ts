@@ -4,8 +4,10 @@ import { v4 as uuidv4 } from "uuid";
 
 import { AUTH_CONFIG } from "@/config/auth-config";
 import { rejectApiResponse } from "@/lib/api/reject-response";
+import { recordAudit } from "@/lib/audit";
 import { auth } from "@/lib/auth";
 import logger from "@/lib/logger";
+import { getRequestContext } from "@/lib/request-ip";
 import { ResetSchema } from "@/schemas/auth";
 import { getUserByEmail } from "@/server/users";
 import { APIResponse } from "@/types/api/api-response";
@@ -63,6 +65,16 @@ export async function POST(request: NextRequest) {
         email, // required
         redirectTo: AUTH_CONFIG.resetPasswordPage,
       },
+      headers: await headers(),
+    });
+
+    await recordAudit({
+      eventType: "auth.password_reset_requested",
+      category: "auth",
+      action: "password_reset_requested",
+      actor: { id: existingUser.id, email: existingUser.email, role: existingUser.role },
+      target: { type: "user", id: existingUser.id, label: existingUser.email },
+      context: getRequestContext(request.headers),
     });
     // const passwordResetToken = await generatePasswordResetToken(email);
 

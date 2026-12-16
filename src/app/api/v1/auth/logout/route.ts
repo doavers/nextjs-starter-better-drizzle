@@ -3,8 +3,12 @@ import { NextRequest } from "next/server";
 import { v4 as uuidv4 } from "uuid";
 
 import { rejectApiResponse } from "@/lib/api/reject-response";
+import { recordAudit } from "@/lib/audit";
+import { actorFromSession } from "@/lib/audit-actors";
+import { auth } from "@/lib/auth";
 import { removeCookie } from "@/lib/cookie";
 import logger from "@/lib/logger";
+import { getRequestContext } from "@/lib/request-ip";
 import { APIResponse } from "@/types/api/api-response";
 
 export async function POST(request: NextRequest) {
@@ -29,6 +33,9 @@ export async function POST(request: NextRequest) {
   });
 
   try {
+    const session = await auth.api.getSession({ headers: headersList });
+    const actor = actorFromSession(session);
+
     const accessTokenCookies = request.cookies.get("accessToken");
     if (accessTokenCookies) {
       await removeCookie("accessToken");
@@ -37,6 +44,14 @@ export async function POST(request: NextRequest) {
     if (refreshTokenCookies) {
       await removeCookie("refreshToken");
     }
+
+    await recordAudit({
+      eventType: "auth.logout",
+      category: "auth",
+      action: "logout",
+      actor,
+      context: getRequestContext(request.headers),
+    });
 
     const responseHttp = 200;
     const responseTime = Date.now() - startTime;
