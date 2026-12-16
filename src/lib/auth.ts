@@ -13,9 +13,11 @@ import { APP_CONFIG } from "@/config/app-config";
 import { LDAP_ENABLED, isLdapEmail } from "@/config/ldap-config";
 import { MFA_ENABLED } from "@/config/mfa-config";
 import { UserRole } from "@/config/role-config";
+import { getTrustedIpHeaders } from "@/lib/request-ip";
 
 import { db } from "../db/drizzle";
 
+import { auditPlugin } from "./auth/audit-plugin";
 import { ldapPlugin } from "./auth/ldap-plugin";
 import { member, owner } from "./auth/permissions";
 
@@ -103,6 +105,9 @@ export const auth = betterAuth({
     },
   },
   advanced: {
+    ipAddress: {
+      ipAddressHeaders: getTrustedIpHeaders(),
+    },
     useSecureCookies: process.env.NODE_ENV === "production",
     defaultCookieAttributes: {
       httpOnly: true,
@@ -242,6 +247,7 @@ export const auth = betterAuth({
     ldapPlugin(),
     nextCookies(),
     ...(MFA_ENABLED ? [twoFactor({ issuer: APP_CONFIG.name })] : []),
+    auditPlugin(),
   ],
 });
 

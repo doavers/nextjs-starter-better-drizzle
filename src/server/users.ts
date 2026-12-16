@@ -41,6 +41,7 @@ export const userEmailSignIn = async (email: string, password: string) => {
         email,
         password,
       },
+      headers: await headers(),
     });
 
     // A second factor is pending; this endpoint does not forward the challenge cookie.
@@ -82,6 +83,7 @@ export const signUp = async (email: string, password: string, username: string) 
         password,
         name: username,
       },
+      headers: await headers(),
     });
 
     return {
