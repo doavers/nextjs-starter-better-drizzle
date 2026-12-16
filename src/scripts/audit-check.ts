@@ -1,6 +1,7 @@
 import { strict as assert } from "node:assert";
 
 import { diffFields, redact } from "../lib/audit-utils";
+import { classifyNewIp } from "../lib/notification-utils";
 import { getClientIp } from "../lib/request-ip";
 
 const main = async () => {
@@ -29,6 +30,10 @@ const main = async () => {
 
   const invalid = new Headers({ "x-forwarded-for": "not-an-ip" });
   assert.equal(getClientIp(invalid), null);
+
+  assert.equal(classifyNewIp({ knownIps: [], ip: "203.0.113.10" }), "first");
+  assert.equal(classifyNewIp({ knownIps: ["203.0.113.10"], ip: "203.0.113.10" }), "known");
+  assert.equal(classifyNewIp({ knownIps: ["203.0.113.10"], ip: "203.0.113.11" }), "new");
 
   console.log("audit checks passed");
 };

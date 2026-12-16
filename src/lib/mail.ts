@@ -4,6 +4,7 @@
 import { Resend } from "resend";
 
 import ContactUsEmail from "@/components/emails/contact-us-email";
+import NewLoginAlertEmail from "@/components/emails/new-login-alert";
 import OrganizationInvitationEmail from "@/components/emails/organization-invitation";
 
 import { verifyRecaptcha } from "./captcha";
@@ -118,4 +119,30 @@ export const sendOrganizationInvitationEmail = async (
     console.error("Error sending organization invitation email", error);
     return false;
   }
+};
+
+export const sendNewLoginAlertEmail = async (
+  email: string,
+  username: string,
+  details: { ipAddress: string; userAgent: string | null; occurredAt: Date },
+) => {
+  const time = new Intl.DateTimeFormat("id-ID", {
+    dateStyle: "medium",
+    timeStyle: "long",
+    timeZone: "Asia/Jakarta",
+  }).format(details.occurredAt);
+
+  await resend.emails.send({
+    from: process.env.EMAIL_FROM ?? "onboarding@resend.dev",
+    to: [email],
+    subject: "New sign-in to your account",
+    react: NewLoginAlertEmail({
+      username,
+      email,
+      ipAddress: details.ipAddress,
+      userAgent: details.userAgent ?? "Unknown",
+      time,
+      notificationsUrl: `${domain}/dashboard/notifications`,
+    }),
+  });
 };
