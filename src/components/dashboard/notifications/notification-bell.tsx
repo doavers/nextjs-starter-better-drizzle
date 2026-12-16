@@ -63,7 +63,7 @@ export function NotificationBell() {
         <Button
           variant="ghost"
           size="icon"
-          className="relative"
+          className="border-border relative border"
           aria-label={unread > 0 ? `Notifications (${unread} unread)` : "Notifications"}
         >
           <Bell className="size-4" />

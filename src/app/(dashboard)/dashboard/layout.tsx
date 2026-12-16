@@ -81,7 +81,7 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
                 <Separator orientation="vertical" className="mx-2 data-[orientation=vertical]:h-4" />
                 <SearchDialog />
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-3">
                 <NotificationBell />
                 <LayoutControls {...layoutPreferences} />
                 <ThemeSwitcher />
