@@ -68,8 +68,8 @@ export function Reveal({
 }: RevealProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, y, x, scale }}
-      whileInView={{ opacity: 1, y: 0, x: 0, scale: 1 }}
+      initial={{ y, x, scale }}
+      whileInView={{ y: 0, x: 0, scale: 1 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration, delay, ease: EASE_OUT_EXPO }}
       className={className}
@@ -116,9 +116,8 @@ export function StaggerCard({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 24, scale: 0.98 },
+        hidden: { y: 24, scale: 0.98 },
         visible: {
-          opacity: 1,
           y: 0,
           scale: 1,
           transition: { duration: 0.55, ease: EASE_OUT_EXPO },

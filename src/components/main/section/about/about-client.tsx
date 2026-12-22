@@ -62,8 +62,8 @@ export function AboutClient({ copy }: { copy: AboutCopy }) {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
               <motion.div style={{ y: leftColY }}>
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.94 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
+                  initial={{ scale: 0.94 }}
+                  whileInView={{ scale: 1 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.7, ease: EASE_OUT_EXPO }}
                   className="border-border/60 relative h-[320px] overflow-hidden rounded-2xl border shadow-lg sm:h-[440px]"
@@ -80,8 +80,8 @@ export function AboutClient({ copy }: { copy: AboutCopy }) {
 
               <motion.div style={{ y: rightColY }} className="flex flex-col gap-4 sm:gap-6">
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.94 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
+                  initial={{ scale: 0.94 }}
+                  whileInView={{ scale: 1 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.7, delay: 0.12, ease: EASE_OUT_EXPO }}
                   className="border-border/60 relative h-[220px] overflow-hidden rounded-2xl border shadow-lg sm:h-[260px]"
@@ -96,8 +96,8 @@ export function AboutClient({ copy }: { copy: AboutCopy }) {
                 </motion.div>
 
                 <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={{ y: 20 }}
+                  whileInView={{ y: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.7, delay: 0.2, ease: EASE_OUT_EXPO }}
                   whileHover={{ y: -4 }}

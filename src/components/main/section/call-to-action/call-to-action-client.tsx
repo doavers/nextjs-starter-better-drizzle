@@ -21,8 +21,8 @@ export function CallToActionClient({
     <section className="relative overflow-hidden py-16 lg:py-24 dark:bg-black">
       <div className="mx-auto max-w-screen-xl px-4">
         <motion.div
-          initial={{ opacity: 0, y: 28, scale: 0.98 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          initial={{ y: 28, scale: 0.98 }}
+          whileInView={{ y: 0, scale: 1 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.7, ease: EASE_OUT_EXPO }}
           className="bg-primary text-primary-foreground relative overflow-hidden rounded-3xl px-6 py-16 shadow-2xl sm:px-12 lg:py-20"

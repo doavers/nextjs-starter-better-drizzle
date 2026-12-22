@@ -16,8 +16,8 @@ const SingleBlog = ({ blog }: { blog: Blog }) => {
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ y: 24 }}
+      whileInView={{ y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       whileHover={{ y: -6 }}
       transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
@@ -61,7 +61,9 @@ const SingleBlog = ({ blog }: { blog: Blog }) => {
           href={`/blogs/${slug}`}
           className="text-foreground hover:text-primary inline-flex items-center gap-1.5 text-sm font-semibold transition-colors"
         >
-          <span>{t("read-more")}</span>
+          <span>
+            {t("read-more")}: {title}
+          </span>
           <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
         </Link>
       </div>

@@ -22,7 +22,8 @@ import { auditPlugin } from "./auth/audit-plugin";
 import { ldapPlugin } from "./auth/ldap-plugin";
 import { member, owner } from "./auth/permissions";
 
-const resend = new Resend(process.env.RESEND_API_KEY as string);
+const resendKey = process.env.RESEND_API_KEY;
+const resend = resendKey ? new Resend(resendKey) : null;
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
@@ -35,7 +36,7 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     sendResetPassword: async ({ user, url }) => {
-      resend.emails.send({
+      resend?.emails.send({
         from: `${process.env.EMAIL_SENDER_NAME} <${process.env.EMAIL_SENDER_ADDRESS}>`,
         to: user.email,
         subject: "Reset your password",
@@ -63,7 +64,7 @@ export const auth = betterAuth({
         subject: "Verify your email",
         react: VerifyEmail({ username: data.user.name, verifyUrl: data.url }),
       };
-      const result = await resend.emails.send(payload);
+      const result = await resend?.emails.send(payload);
       console.log("payload", payload);
       console.log("result", result);
     },
@@ -246,7 +247,7 @@ export const auth = betterAuth({
       async sendInvitationEmail(data) {
         const inviteLink = `${process.env.NEXT_PUBLIC_APP_URL}/api/accept-invitation/${data.id}`;
 
-        resend.emails.send({
+        resend?.emails.send({
           from: `${process.env.EMAIL_SENDER_NAME} <${process.env.EMAIL_SENDER_ADDRESS}>`,
           to: data.email,
           subject: "You've been invited to join our organization",

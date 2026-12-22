@@ -42,6 +42,7 @@ export default function ChatWidget() {
             <Button
               size="icon"
               variant="ghost"
+              aria-label="Send message"
               className="text-primary hover:text-primary absolute top-1/2 right-1 h-8 w-8 -translate-y-1/2"
             >
               <Send className="h-5 w-5" />

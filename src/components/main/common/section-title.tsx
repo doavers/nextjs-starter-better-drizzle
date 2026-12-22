@@ -20,8 +20,8 @@ const SectionTitle = ({
   return (
     <div className="-mx-4 flex flex-wrap">
       <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
+        initial={{ y: 24 }}
+        whileInView={{ y: 0 }}
         viewport={{ once: true, amount: 0.25 }}
         transition={{ duration: 0.65, ease: EASE_OUT_EXPO }}
         className={`w-full px-4 ${center ? "mx-auto text-center" : ""}`}

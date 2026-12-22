@@ -93,8 +93,8 @@ export function HeroClient({ copy }: { copy: HeroCopy }) {
         <div className="mx-auto max-w-[840px] text-center">
           {/* Animated Pill Badge */}
           <motion.div
-            initial={{ opacity: 0, y: 16, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
+            initial={{ y: 16, scale: 0.95 }}
+            animate={{ y: 0, scale: 1 }}
             transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
             className="mb-6 inline-flex justify-center"
           >
@@ -113,8 +113,8 @@ export function HeroClient({ copy }: { copy: HeroCopy }) {
             {titleWords.map((word, index) => (
               <span key={`${word}-${index}`} className="inline-block overflow-hidden align-bottom">
                 <motion.span
-                  initial={{ y: "100%", opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
+                  initial={{ y: "100%" }}
+                  animate={{ y: 0 }}
                   transition={{
                     duration: 0.55,
                     delay: 0.08 + index * 0.045,
@@ -130,8 +130,8 @@ export function HeroClient({ copy }: { copy: HeroCopy }) {
 
           {/* Subtitle */}
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ y: 20 }}
+            animate={{ y: 0 }}
             transition={{ duration: 0.65, delay: 0.35, ease: EASE_OUT_EXPO }}
             className="text-muted-foreground mx-auto mb-9 max-w-[680px] text-base leading-relaxed sm:text-lg"
           >
@@ -140,8 +140,8 @@ export function HeroClient({ copy }: { copy: HeroCopy }) {
 
           {/* Interactive CTA Group */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ y: 20 }}
+            animate={{ y: 0 }}
             transition={{ duration: 0.65, delay: 0.45, ease: EASE_OUT_EXPO }}
             className="mb-10 flex flex-wrap items-center justify-center gap-4"
           >
@@ -167,8 +167,8 @@ export function HeroClient({ copy }: { copy: HeroCopy }) {
 
           {/* Compact Animated Metrics Row */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ y: 16 }}
+            animate={{ y: 0 }}
             transition={{ duration: 0.65, delay: 0.55, ease: EASE_OUT_EXPO }}
             className="border-border/60 bg-card/60 mx-auto mb-14 grid max-w-xl grid-cols-3 divide-x rounded-2xl border px-4 py-3.5 backdrop-blur-md"
           >
@@ -196,15 +196,15 @@ export function HeroClient({ copy }: { copy: HeroCopy }) {
         {/* Interactive Showcase Frame with Scroll Parallax & Floating Chips */}
         <motion.div
           style={{ y: mockupY, scale: mockupScale }}
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ y: 40 }}
+          animate={{ y: 0 }}
           transition={{ duration: 0.85, delay: 0.5, ease: EASE_OUT_EXPO }}
           className="relative mx-auto max-w-[940px]"
         >
           {/* Floating Left Badge */}
           <motion.div
-            initial={{ opacity: 0, x: -24 }}
-            animate={{ opacity: 1, x: 0 }}
+            initial={{ x: -24 }}
+            animate={{ x: 0 }}
             transition={{ duration: 0.7, delay: 0.85, ease: EASE_OUT_EXPO }}
             className="border-border/80 bg-background/90 absolute -top-5 -left-2 z-20 hidden items-center gap-3 rounded-2xl border px-4 py-3 shadow-xl backdrop-blur-md md:flex lg:-left-8"
           >
@@ -225,8 +225,8 @@ export function HeroClient({ copy }: { copy: HeroCopy }) {
 
           {/* Floating Right Badge */}
           <motion.div
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
+            initial={{ x: 24 }}
+            animate={{ x: 0 }}
             transition={{ duration: 0.7, delay: 0.95, ease: EASE_OUT_EXPO }}
             className="border-border/80 bg-background/90 absolute -right-2 -bottom-5 z-20 hidden items-center gap-3 rounded-2xl border px-4 py-3 shadow-xl backdrop-blur-md md:flex lg:-right-8"
           >
@@ -266,7 +266,8 @@ export function HeroClient({ copy }: { copy: HeroCopy }) {
               <Image
                 src="/images/hero/hero-image-sdlc.jpg"
                 alt="Doavers Digital Product Showcase"
-                priority
+                preload
+                fetchPriority="high"
                 fill
                 sizes="(max-width: 940px) 100vw, 940px"
                 className="object-cover transition-transform duration-700 hover:scale-[1.02]"
