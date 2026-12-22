@@ -68,6 +68,7 @@ export function LocaleSwitcher({
                       <Button
                         variant="outline"
                         role="combobox"
+                        aria-label={t("select-language")}
                         className={cn("w-[70px] justify-between", !field.value && "text-muted-foreground")}
                       >
                         {field.value

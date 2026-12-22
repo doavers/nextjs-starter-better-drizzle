@@ -35,7 +35,9 @@ const SingleFeature = ({ feature }: { feature: Feature }) => {
           href={btnLink}
           className="text-foreground hover:text-primary inline-flex items-center gap-1.5 text-sm font-semibold transition-colors"
         >
-          <span>{btn}</span>
+          <span>
+            {btn}: {title}
+          </span>
           <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </Link>
       </SpotlightCard>

@@ -1,7 +1,7 @@
 {
   "name": "nextjs-starter-better-drizzle",
   "description": "A Next.js starter template with Better Auth and Drizzle ORM integration for building secure and scalable web applications.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "author": {
     "name": "Ian Doavers",

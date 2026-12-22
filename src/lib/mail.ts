@@ -9,7 +9,8 @@ import OrganizationInvitationEmail from "@/components/emails/organization-invita
 
 import { verifyRecaptcha } from "./captcha";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+const resendKey = process.env.RESEND_API_KEY;
+const resend = resendKey ? new Resend(resendKey) : null;
 
 const domain = process.env.NEXT_PUBLIC_APP_URL;
 
@@ -23,7 +24,7 @@ interface ContactUsEmailProps {
 }
 
 export const sendTwoFactorTokenEmail = async (email: string, token: string) => {
-  await resend.emails.send({
+  await resend?.emails.send({
     from: process.env.EMAIL_FROM ?? "onboarding@resend.dev",
     to: [`${email}`],
     subject: "2FA Code",
@@ -34,7 +35,7 @@ export const sendTwoFactorTokenEmail = async (email: string, token: string) => {
 export const sendPasswordResetEmail = async (email: string, token: string) => {
   const resetLink = `${domain}/auth/new-password?token=${token}`;
 
-  await resend.emails.send({
+  await resend?.emails.send({
     from: process.env.EMAIL_FROM ?? "onboarding@resend.dev",
     to: [`${email}`],
     subject: "Reset your password",
@@ -48,7 +49,7 @@ export const sendVerificationEmail = async (email: string, token: string) => {
   console.log("email", email);
   const confirmLink = `${domain}/auth/new-verification?token=${token}`;
 
-  await resend.emails.send({
+  await resend?.emails.send({
     from: process.env.EMAIL_FROM ?? "onboarding@resend.dev",
     to: [`${email}`],
     subject: "Confirm your email",
@@ -70,7 +71,7 @@ export const sendContactUsEmail = async (data: ContactUsEmailProps) => {
   const emailContent = await ContactUsEmail(emailData);
 
   try {
-    await resend.emails.send({
+    await resend?.emails.send({
       from: process.env.EMAIL_FROM ?? "onboarding@resend.dev",
       to: process.env.EMAIL_SUPPORT ?? "admin@doavers.com",
       subject: `Inquiry Regarding [${data.subject}]`,
@@ -102,7 +103,7 @@ export const sendOrganizationInvitationEmail = async (
       inviteLink,
     });
 
-    await resend.emails.send({
+    await resend?.emails.send({
       from:
         process.env.EMAIL_FROM ||
         (process.env.EMAIL_SENDER_NAME && process.env.EMAIL_SENDER_ADDRESS
@@ -132,7 +133,7 @@ export const sendNewLoginAlertEmail = async (
     timeZone: "Asia/Jakarta",
   }).format(details.occurredAt);
 
-  const result = await resend.emails.send({
+  const result = await resend?.emails.send({
     from: process.env.EMAIL_FROM ?? "onboarding@resend.dev",
     to: [email],
     subject: "New sign-in to your account",
@@ -146,7 +147,7 @@ export const sendNewLoginAlertEmail = async (
     }),
   });
 
-  if (result.error) {
+  if (result?.error) {
     throw new Error(result.error.message ?? "Failed to send new-login alert email");
   }
 };

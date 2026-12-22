@@ -19,8 +19,8 @@ const SingleTestimonial = ({ testimonial }: { testimonial: Testimonial }) => {
               {Array.from({ length: star }).map((_, index) => (
                 <motion.span
                   key={index}
-                  initial={{ opacity: 0, scale: 0.6 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
+                  initial={{ scale: 0.6 }}
+                  whileInView={{ scale: 1 }}
                   viewport={{ once: true }}
                   transition={{ delay: 0.1 + index * 0.05, duration: 0.3 }}
                 >

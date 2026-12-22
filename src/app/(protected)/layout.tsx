@@ -5,6 +5,7 @@ import "@/styles/frontend/prism-vsc-dark-plus.css";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Metadata } from "next";
+import { Inter } from "next/font/google";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import Script from "next/script";
@@ -22,7 +23,14 @@ import { auth } from "@/lib/auth";
 
 import Providers from "./providers";
 
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  display: "swap",
+});
+
 const GA_TRACKING_ID = process.env.NEXT_PUBLIC_GA_TRACKING_ID ?? "";
+const GA_ID = GA_TRACKING_ID || "X-XXXXXXXXXX";
 
 export const metadata: Metadata = {
   metadataBase: new URL(APP_CONFIG.url),
@@ -45,19 +53,21 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const locale = await getLocale();
 
   return (
-    <html suppressHydrationWarning className="scroll-smooth!" lang={locale} data-scroll-behavior="smooth">
+    <html
+      suppressHydrationWarning
+      className={`scroll-smooth! ${inter.variable}`}
+      lang={locale}
+      data-scroll-behavior="smooth"
+    >
       <head>
         {/* Google Analytics Script */}
-        <Script
-          src={`https://www.googletagmanager.com/gtag/js?id=G-HSTW116NBB${GA_TRACKING_ID}`}
-          strategy="afterInteractive"
-        />
+        <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
         <Script id="google-analytics" strategy="afterInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
-            gtag('config', '${GA_TRACKING_ID}');
+            gtag('config', '${GA_ID}');
           `}
         </Script>
         {/* Google Adsense Script */}
